@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Search, Filter } from "lucide-react"
 import { useMobileCollectionByCategory, useAllMobileCollectionItems } from "@/lib/firebase-hooks"
+import { Header } from "@/components/header"
+import { Footer } from "@/components/footer"
 
 interface CategoryClientPageProps {
   params: {
@@ -115,7 +117,9 @@ export default function CategoryClientPage({ params }: CategoryClientPageProps) 
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <>
+    <Header />
+    <div className="container mx-auto px-4 py-8 pt-32">
       <div className="mb-8">
         <Breadcrumb items={breadcrumbItems} />
         <h1 className="text-3xl font-bold text-gray-900 mb-2">{categoryName} Products</h1>
@@ -205,5 +209,7 @@ export default function CategoryClientPage({ params }: CategoryClientPageProps) 
         </div>
       )}
     </div>
+    <Footer />
+    </>
   )
 }
