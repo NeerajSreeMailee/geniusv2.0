@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Package, Search, Truck, CheckCircle, XCircle, MapPin } from "lucide-react" // Added MapPin
+import { Package, Search, Truck, CheckCircle, XCircle, MapPin } from "lucide-react" // Removed FileText and Receipt imports
 import Link from "next/link"
 import Image from "next/image"
 
@@ -334,12 +334,8 @@ export default function OrdersPage() {
                                 </Button>
                               </Link>
                             )}
-                            {order.orderStatus === "pending" && order.paymentStatus === "pending" && (
-                              <Button variant="outline" size="sm">
-                                Cancel Order
-                              </Button>
-                            )}
                           </div>
+
                         </div>
                       </div>
                     </CardContent>

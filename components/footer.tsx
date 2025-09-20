@@ -55,10 +55,8 @@ export function Footer() {
             <div>
               <h3 className="font-bold mb-4 text-white">CATEGORIES</h3>
               <ul className="space-y-2 text-white/80">
-                <li><a href="#" className="hover:underline">Audio Accessories</a></li>
-                <li><a href="#" className="hover:underline">Charging Solutions</a></li>
-                <li><a href="#" className="hover:underline">Mobile Accessories</a></li>
-                <li><a href="#" className="hover:underline">Smart Devices</a></li>
+                <li><a href="/products/display" className="hover:underline">Display</a></li>
+                <li><a href="/products/battery" className="hover:underline">Battery</a></li>
               </ul>
             </div>
           </div>

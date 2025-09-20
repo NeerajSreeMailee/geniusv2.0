@@ -612,17 +612,158 @@ export const getMobileCollectionByCategory = async (category: string) => {
   return results
 }
 
-//get all mobile collection items to debug available categories
+//get all mobile collection items with proper field transformation
 export const getAllMobileCollectionItems = async () => {
-  console.log('getAllMobileCollectionItems - Fetching all mobile items for debugging')
+  console.log('getAllMobileCollectionItems - Fetching all mobile items')
   const mobileCollection = collection(db, "mobile")
   const snapshot = await getDocs(mobileCollection)
   console.log('getAllMobileCollectionItems - Found', snapshot.docs.length, 'total documents')
+  
   const results = snapshot.docs.map((doc) => {
-    const data = { id: doc.id, ...doc.data() } as any
-    console.log('Document ID:', doc.id, 'Category:', data.Category, 'Available fields:', Object.keys(data))
-    return data
+    const rawData = { id: doc.id, ...doc.data() } as any
+    console.log('Document ID:', doc.id, 'Category:', rawData.Category, 'Available fields:', Object.keys(rawData))
+    
+    // Apply comprehensive field transformation to match Product interface
+    const transformedData = {
+      // Keep all original data first to preserve everything
+      ...rawData,
+      
+      // Add standardized field mappings for consistent access
+      name: rawData.name || rawData.Name || rawData.title || rawData.Title || rawData.productName || rawData.ProductName || rawData.id || 'Unnamed Product',
+      description: rawData.description || rawData.Description || rawData.details || rawData.Details || rawData.desc || rawData.Desc || rawData.summary || rawData.Summary || rawData.overview || rawData.Overview || '',
+      
+      // Price handling with multiple fallbacks
+      price: (() => {
+        const priceValue = rawData.price || rawData.Price || rawData.salePrice || rawData.SalePrice || rawData.currentPrice || rawData.CurrentPrice || rawData.sellingPrice || rawData.SellingPrice || 0
+        return Number(priceValue) || 0
+      })(),
+      
+      originalPrice: (() => {
+        const originalValue = rawData.originalPrice || rawData.OriginalPrice || rawData.mrp || rawData.MRP || rawData.listPrice || rawData.ListPrice || rawData.regularPrice || rawData.RegularPrice || 0
+        return Number(originalValue) || 0
+      })(),
+      
+      // Enhanced image handling with comprehensive fallbacks
+      images: (() => {
+        // Handle various image field combinations
+        const imageFields = [
+          rawData.images, rawData.Images, rawData.imageUrls, rawData.ImageUrls,
+          rawData.photos, rawData.Photos, rawData.gallery, rawData.Gallery,
+          rawData.productImages, rawData.ProductImages
+        ].filter(Boolean)
+        
+        if (imageFields.length > 0) {
+          const firstImageField = imageFields[0]
+          if (Array.isArray(firstImageField)) {
+            // Filter out gs:// URLs and empty/invalid URLs, keep only https:// URLs
+            return firstImageField.filter(img => 
+              img && 
+              typeof img === 'string' && 
+              img.trim().length > 0 && 
+              img.startsWith('https://')
+            )
+          } else if (typeof firstImageField === 'string' && firstImageField.trim().length > 0 && firstImageField.startsWith('https://')) {
+            return [firstImageField]
+          }
+        }
+        
+        // Single image fields
+        const singleImage = rawData.image || rawData.Image || rawData.photo || rawData.Photo || rawData.thumbnail || rawData.Thumbnail || rawData.mainImage || rawData.MainImage
+        if (singleImage && typeof singleImage === 'string' && singleImage.trim().length > 0 && singleImage.startsWith('https://')) {
+          return [singleImage]
+        }
+        
+        return []
+      })(),
+      
+      rating: (() => {
+        const ratingValue = rawData.rating || rawData.Rating || rawData.starRating || rawData.StarRating || rawData.averageRating || rawData.AverageRating || 4.0
+        const numRating = Number(ratingValue)
+        return (numRating >= 0 && numRating <= 5) ? numRating : 4.0
+      })(),
+      
+      reviewCount: (() => {
+        const reviewValue = rawData.reviewCount || rawData.ReviewCount || rawData.reviews || rawData.Reviews || rawData.totalReviews || rawData.TotalReviews || rawData.reviewsCount || rawData.ReviewsCount || 0
+        return Math.max(0, Number(reviewValue) || 0)
+      })(),
+      
+      brand: rawData.Brand || rawData.brand || rawData.brandName || rawData.BrandName || rawData.manufacturer || rawData.Manufacturer || rawData.make || rawData.Make || '',
+      category: rawData.Category || rawData.category || rawData.categoryName || rawData.CategoryName || rawData.type || rawData.Type || rawData.productType || rawData.ProductType || '',
+      
+      stock: (() => {
+        const stockValue = rawData.stock || rawData.Stock || rawData.quantity || rawData.Quantity || rawData.available || rawData.Available || rawData.inStock || rawData.InStock || rawData.inventory || rawData.Inventory || 1
+        return Math.max(0, Number(stockValue) || 1)
+      })(),
+      
+      // Enhanced specifications handling
+      specifications: (() => {
+        const specs = rawData.specifications || rawData.Specifications || rawData.specs || rawData.Specs || rawData.techSpecs || rawData.TechSpecs || rawData.technicalSpecs || rawData.TechnicalSpecs || {}
+        if (typeof specs === 'object' && specs !== null && !Array.isArray(specs)) {
+          return specs
+        }
+        return {}
+      })(),
+      
+      // Enhanced features handling
+      features: (() => {
+        const featureFields = rawData.features || rawData.Features || rawData.keyFeatures || rawData.KeyFeatures || rawData.highlights || rawData.Highlights || rawData.benefits || rawData.Benefits
+        if (Array.isArray(featureFields)) {
+          return featureFields.filter(feature => feature && typeof feature === 'string' && feature.trim().length > 0)
+        } else if (typeof featureFields === 'string' && featureFields.trim().length > 0) {
+          // If features is a string, try to split it
+          return featureFields.split(/[,;\n]/).map(f => f.trim()).filter(Boolean)
+        }
+        return []
+      })(),
+      
+      // Required fields for Product interface
+      sku: rawData.sku || rawData.SKU || rawData.productCode || rawData.ProductCode || rawData.itemCode || rawData.ItemCode || rawData.partNumber || rawData.PartNumber || rawData.id,
+      
+      // Additional metadata with proper handling
+      isActive: rawData.isActive !== undefined ? rawData.isActive : (rawData.active !== undefined ? rawData.active : (rawData.status === 'active' || rawData.Status === 'active' || true)),
+      isFeatured: !!(rawData.isFeatured || rawData.Featured || rawData.featured || rawData.isPopular || rawData.popular || rawData.recommended || rawData.Recommended),
+      
+      // Date handling with proper conversion
+      createdAt: (() => {
+        if (rawData.createdAt?.toDate) {
+          return rawData.createdAt.toDate()
+        } else if (rawData.createdAt instanceof Date) {
+          return rawData.createdAt
+        } else if (rawData.dateCreated?.toDate) {
+          return rawData.dateCreated.toDate()
+        } else if (rawData.dateCreated instanceof Date) {
+          return rawData.dateCreated
+        } else if (rawData.DateCreated?.toDate) {
+          return rawData.DateCreated.toDate()
+        } else if (rawData.DateCreated instanceof Date) {
+          return rawData.DateCreated
+        }
+        return new Date()
+      })(),
+      
+      updatedAt: (() => {
+        if (rawData.updatedAt?.toDate) {
+          return rawData.updatedAt.toDate()
+        } else if (rawData.updatedAt instanceof Date) {
+          return rawData.updatedAt
+        } else if (rawData.dateUpdated?.toDate) {
+          return rawData.dateUpdated.toDate()
+        } else if (rawData.dateUpdated instanceof Date) {
+          return rawData.dateUpdated
+        } else if (rawData.DateUpdated?.toDate) {
+          return rawData.DateUpdated.toDate()
+        } else if (rawData.DateUpdated instanceof Date) {
+          return rawData.DateUpdated
+        }
+        return new Date()
+      })(),
+    }
+    
+    console.log('Transformed product:', transformedData.name, 'Price:', transformedData.price, 'Images:', transformedData.images.length)
+    return transformedData
   })
+  
+  console.log('getAllMobileCollectionItems - Returning', results.length, 'transformed products')
   return results
 }
 

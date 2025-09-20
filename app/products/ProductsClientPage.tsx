@@ -1,8 +1,7 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
-import { collection, getDocs, query, orderBy } from "firebase/firestore" // Import 'where'
-import { db } from "@/lib/firebase"
+import { useAllMobileCollectionItems } from "@/lib/firebase-hooks"
 import { ProductCard } from "@/components/product-card"
 import { ProductFilters } from "@/components/product-filters"
 import { Input } from "@/components/ui/input"
@@ -18,7 +17,7 @@ import { Card } from "@/components/ui/card"
 import { X } from "lucide-react" // Import X for mobile filter panel
 
 export default function ProductsClientPage() {
-  const [allProducts, setAllProducts] = useState<Product[]>([])
+  const { mobiles: allProducts, loading, error } = useAllMobileCollectionItems()
   const [categories, setCategories] = useState<Category[]>([]) // State for categories
   const [filters, setFilters] = useState({
     category: "",
@@ -31,40 +30,53 @@ export default function ProductsClientPage() {
   const [sortBy, setSortBy] = useState("relevance") // relevance, price-asc, price-desc, newest, rating
   const [searchQuery, setSearchQuery] = useState("")
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false)
-  const [viewMode, setViewMode] = useState("grid") // 'grid' or 'list'
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid") // 'grid' or 'list'
+
+  // Extract unique categories from products
+  useEffect(() => {
+    if (allProducts.length > 0) {
+      const uniqueCategories = Array.from(
+        new Set(allProducts.map(product => product.category).filter(Boolean))
+      ).map((category, index) => ({
+        id: `cat-${index}`,
+        name: category as string,
+        slug: category as string,
+        description: ``,
+        image: "",
+        isActive: true,
+        productCount: allProducts.filter(p => p.category === category).length
+      }));
+      
+      setCategories(uniqueCategories as Category[]);
+    }
+  }, [allProducts]);
 
   useEffect(() => {
-    const fetchInitialData = async () => {
-      try {
-        // Fetch Products
-        const productsCollection = collection(db, "products")
-        const productsSnapshot = await getDocs(query(productsCollection, orderBy("name")))
-        const productsData = productsSnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-          createdAt: doc.data().createdAt?.toDate(), // Convert Firebase Timestamp to Date
-          updatedAt: doc.data().updatedAt?.toDate(),
-        })) as Product[]
-        setAllProducts(productsData)
-
-        // Fetch Categories
-        const categoriesCollection = collection(db, "categories")
-        const categoriesSnapshot = await getDocs(query(categoriesCollection, orderBy("name")))
-        const categoriesData = categoriesSnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        })) as Category[]
-        setCategories(categoriesData)
-
-        // Determine max price for slider
-        const maxPrice = productsData.reduce((max, p) => Math.max(max, p.price), 0)
-        setFilters((prev) => ({ ...prev, priceRange: [0, maxPrice > 0 ? maxPrice : 10000] }))
-      } catch (error) {
-        console.error("Error fetching initial data:", error)
-      }
+    // Update max price for slider when products are loaded
+    if (allProducts.length > 0) {
+      const maxPrice = allProducts.reduce((max, p) => Math.max(max, p.price || 0), 0)
+      setFilters((prev) => ({ ...prev, priceRange: [0, maxPrice > 0 ? maxPrice : 10000] }))
     }
-    fetchInitialData()
-  }, [])
+  }, [allProducts])
+
+  // Extract unique categories from products
+  useEffect(() => {
+    if (allProducts.length > 0) {
+      const uniqueCategories = Array.from(
+        new Set(allProducts.map(product => product.category).filter(Boolean))
+      ).map((category, index) => ({
+        id: `cat-${index}`,
+        name: category as string,
+        slug: category as string,
+        description: ``,
+        image: "",
+        isActive: true,
+        productCount: allProducts.filter(p => p.category === category).length
+      }));
+      
+      setCategories(uniqueCategories as Category[]);
+    }
+  }, [allProducts]);
 
   const availableSpecifications = useMemo(() => {
     const specs: Record<string, Set<string>> = {}
@@ -90,11 +102,11 @@ export default function ProductsClientPage() {
   const filteredAndSortedProducts = useMemo(() => {
     const filtered = allProducts.filter((product) => {
       const matchesSearch =
-        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.description.toLowerCase().includes(searchQuery.toLowerCase())
+        (product.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (product.description || '').toLowerCase().includes(searchQuery.toLowerCase())
 
-      const matchesCategory = filters.category ? product.category === filters.category : true
-      const matchesBrand = filters.brand ? product.brand === filters.brand : true
+      const matchesCategory = filters.category ? (product.category || "") === filters.category : true
+      const matchesBrand = filters.brand ? (product.brand || "") === filters.brand : true
       const matchesPrice = product.price >= filters.priceRange[0] && product.price <= filters.priceRange[1]
       const matchesRating = product.rating >= filters.rating
       const matchesStock = filters.inStock ? product.stock > 0 : true
@@ -137,16 +149,35 @@ export default function ProductsClientPage() {
   }, [allProducts, filters, sortBy, searchQuery])
 
   const breadcrumbs = [
-    { name: "Home", href: "/" },
-    { name: "Products", href: "/products" },
+    { label: "Home", href: "/" },
+    { label: "Products", href: "/products" },
   ]
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen pt-24">
       <Header />
       <main className="flex-1 container mx-auto px-4 py-8">
         <Breadcrumb items={breadcrumbs} />
-        <h1 className="text-3xl font-bold mb-6">All Products</h1>
+        <h1 className="text-3xl font-bold mb-6">All Mobile Products</h1>
+        
+        {loading && (
+          <div className="text-center py-8">
+            <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900 mx-auto"></div>
+            <p className="mt-4 text-gray-600">Loading mobile products...</p>
+          </div>
+        )}
+        
+        {error && (
+          <div className="text-center py-8">
+            <p className="text-red-600">Error loading products: {error}</p>
+          </div>
+        )}
+        
+        {!loading && !error && allProducts.length === 0 && (
+          <div className="text-center py-8">
+            <p className="text-gray-600">No mobile products found.</p>
+          </div>
+        )}
 
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Filter Panel for larger screens */}
@@ -215,7 +246,7 @@ export default function ProductsClientPage() {
               </div>
             </div>
 
-            {filteredAndSortedProducts.length === 0 ? (
+            {!loading && !error && filteredAndSortedProducts.length === 0 ? (
               <Card className="p-6 text-center text-gray-500">
                 No products found matching your criteria. Try adjusting your filters or search query.
               </Card>

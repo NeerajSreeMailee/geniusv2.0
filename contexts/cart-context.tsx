@@ -15,12 +15,17 @@ interface CartContextType {
   clearCart: () => void
   getTotalItems: () => number
   getTotalPrice: () => number
+  // Coupon management
+  appliedCoupon: { code: string; discountAmount: number } | null
+  applyCoupon: (code: string, discountAmount: number) => void
+  removeCoupon: () => void
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountAmount: number } | null>(null)
   const { toast } = useToast()
 
   // Load cart from localStorage on mount
@@ -29,12 +34,27 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (savedCart) {
       setItems(JSON.parse(savedCart))
     }
+    
+    // Load applied coupon from localStorage
+    const savedCoupon = localStorage.getItem("genius-cart-coupon")
+    if (savedCoupon) {
+      setAppliedCoupon(JSON.parse(savedCoupon))
+    }
   }, [])
 
   // Save cart to localStorage whenever items change
   useEffect(() => {
     localStorage.setItem("genius-cart", JSON.stringify(items))
   }, [items])
+
+  // Save coupon to localStorage whenever it changes
+  useEffect(() => {
+    if (appliedCoupon) {
+      localStorage.setItem("genius-cart-coupon", JSON.stringify(appliedCoupon))
+    } else {
+      localStorage.removeItem("genius-cart-coupon")
+    }
+  }, [appliedCoupon])
 
   const addToCart = (productId: string, quantity: number, price: number, selectedOptions?: Record<string, string>) => {
     // Find existing product in cart with same options
@@ -132,6 +152,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = () => {
     setItems([])
+    setAppliedCoupon(null)
     toast({
       title: "Cart cleared",
       description: "All items have been removed from your cart",
@@ -146,6 +167,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return items.reduce((total, item) => total + item.price * item.quantity, 0)
   }
 
+  const applyCoupon = (code: string, discountAmount: number) => {
+    setAppliedCoupon({ code, discountAmount })
+  }
+
+  const removeCoupon = () => {
+    setAppliedCoupon(null)
+  }
+
   const value = {
     items,
     addItem,
@@ -155,6 +184,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     clearCart,
     getTotalItems,
     getTotalPrice,
+    appliedCoupon,
+    applyCoupon,
+    removeCoupon
   }
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

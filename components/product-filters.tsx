@@ -56,6 +56,30 @@ export function ProductFilters({
     })
   }
 
+  // Extract unique brands from products or use default list
+  const allBrands = Array.from(
+    new Set(
+      Object.values(availableSpecifications)
+        .flat()
+        .filter(spec => spec && typeof spec === 'string')
+    )
+  ).slice(0, 20);
+  
+  const brands = allBrands.length > 0 ? allBrands : [
+    "Apple",
+    "Samsung",
+    "OnePlus",
+    "Xiaomi",
+    "Realme",
+    "Oppo",
+    "Vivo",
+    "Nothing",
+    "Google",
+    "Sony",
+    "JBL",
+    "Boat",
+  ];
+
   const handleSpecificationChange = (specKey: string, specValue: string, checked: boolean) => {
     const currentSelected = filters.specifications[specKey] || []
     let newSelected: string[]
@@ -232,7 +256,7 @@ export function ProductFilters({
                 <Checkbox
                   id={`${specKey}-${specValue}`}
                   checked={(filters.specifications[specKey] || []).includes(specValue)}
-                  onCheckedChange={(checked) => handleSpecificationChange(specKey, specValue, checked)}
+                  onCheckedChange={(checked) => handleSpecificationChange(specKey, specValue, !!checked)}
                 />
                 <Label htmlFor={`${specKey}-${specValue}`} className="text-sm">
                   {specValue}

@@ -16,12 +16,11 @@ import { useCart } from "@/contexts/cart-context"
 import type { Product } from "@/types"
 
 export default function CartPage() {
-  const { items, updateQuantity, removeItem, getTotalItems, getTotalPrice } = useCart()
+  const { items, updateQuantity, removeItem, getTotalItems, getTotalPrice, appliedCoupon, applyCoupon, removeCoupon } = useCart()
   const [products, setProducts] = useState<{ [key: string]: Product }>({})
   const [loadingProducts, setLoadingProducts] = useState(false)
 
   const [couponCode, setCouponCode] = useState("")
-  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountAmount: number } | null>(null)
   const [couponLoading, setCouponLoading] = useState(false)
 
   // Create dummy product data based on cart items
@@ -98,7 +97,7 @@ export default function CartPage() {
             ? Math.round(subtotal * coupon.discount) 
             : coupon.discount
           
-          setAppliedCoupon({ code: couponCode.toUpperCase(), discountAmount })
+          applyCoupon(couponCode.toUpperCase(), discountAmount)
           toast.success(`Coupon applied! You saved ₹${discountAmount.toLocaleString()}`)
         } else {
           toast.error(`Minimum order value of ₹${coupon.minOrder.toLocaleString()} required for this coupon.`)
@@ -110,6 +109,11 @@ export default function CartPage() {
       setCouponLoading(false)
       setCouponCode("")
     }, 1000)
+  }
+
+  const handleRemoveCoupon = () => {
+    removeCoupon()
+    toast.success("Coupon removed")
   }
 
   const subtotal = items.reduce((sum, item) => {
@@ -331,22 +335,33 @@ export default function CartPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Enter coupon code"
-                    value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value)}
-                    disabled={couponLoading}
-                  />
-                  <Button onClick={handleApplyCoupon} variant="outline" disabled={couponLoading}>
-                    {couponLoading ? "Applying..." : "Apply"}
-                  </Button>
-                </div>
-                {appliedCoupon && (
-                  <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-                    <p className="text-green-800 text-sm font-medium">
-                      {appliedCoupon.code} applied! You saved ₹{appliedCoupon.discountAmount.toLocaleString()}
-                    </p>
+                {!appliedCoupon ? (
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Enter coupon code"
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value)}
+                      disabled={couponLoading}
+                    />
+                    <Button onClick={handleApplyCoupon} variant="outline" disabled={couponLoading}>
+                      {couponLoading ? "Applying..." : "Apply"}
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <div className="flex justify-between items-center">
+                      <p className="text-green-800 text-sm font-medium">
+                        {appliedCoupon.code} applied! You saved ₹{appliedCoupon.discountAmount.toLocaleString()}
+                      </p>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={handleRemoveCoupon}
+                        className="text-green-800 hover:text-green-900"
+                      >
+                        Remove
+                      </Button>
+                    </div>
                   </div>
                 )}
                 <div className="mt-3 text-xs text-gray-600">

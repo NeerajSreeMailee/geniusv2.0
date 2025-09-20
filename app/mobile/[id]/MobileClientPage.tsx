@@ -232,9 +232,7 @@ export default function MobileClientPage({ mobileId }: MobilePageProps) {
             <div>
               <h1 className="text-2xl lg:text-3xl font-bold text-blue-900 mb-2">
                 {mobile.name || mobile.Name || mobile.title || mobile.Title || mobile.id || 'Unnamed Product'}
-              </h1>
-              <p className="text-sm text-gray-600">Best Price, EMI, Deals, Reviews</p>
-              
+              </h1>              
               {/* Brand */}
               {(mobile.Brand || mobile.brand || mobile.Category) && (
                 <p className="text-lg text-gray-700 font-semibold mt-2">
@@ -257,14 +255,7 @@ export default function MobileClientPage({ mobileId }: MobilePageProps) {
               )}
               
               {/* Availability Status */}
-              {(mobile.stock || mobile.Stock) && (
-                <p className={`text-sm mt-1 font-medium ${
-                  (mobile.stock || mobile.Stock) > 0 ? 'text-green-600' : 'text-red-600'
-                }`}>
-                  {(mobile.stock || mobile.Stock) > 0 ? 'In Stock' : 'Out of Stock'}
-                  {(mobile.stock || mobile.Stock) > 0 && ` (${mobile.stock || mobile.Stock} available)`}
-                </p>
-              )}
+              {/* Removed in-stock label as per request */}
               
               {/* Price */}
               <div className="flex items-center gap-4 mt-4">
@@ -280,20 +271,7 @@ export default function MobileClientPage({ mobileId }: MobilePageProps) {
               </div>
 
               {/* Rating */}
-              <div className="flex items-center gap-2 mt-2">
-                <div className="flex items-center">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={16} className={`${
-                      i < Math.floor(mobile.rating || mobile.Rating || 4.0) 
-                        ? "fill-yellow-400 text-yellow-400" 
-                        : "text-gray-300"
-                    }`} />
-                  ))}
-                </div>
-                <span className="text-sm text-gray-600">
-                  ({mobile.rating || mobile.Rating || 4.0}) {mobile.reviewCount || mobile.ReviewCount || mobile.reviews || 0} reviews
-                </span>
-              </div>
+              {/* Removed rating stars as per request */}
             </div>
 
             {/* Quantity */}
@@ -314,9 +292,7 @@ export default function MobileClientPage({ mobileId }: MobilePageProps) {
                   +
                 </button>
               </div>
-              {(mobile.stock || mobile.Stock) && (
-                <span className="text-sm text-gray-600">({mobile.stock || mobile.Stock} in stock)</span>
-              )}
+              {/* Removed in-stock label as per request */}
             </div>
 
             {/* Action Buttons */}
@@ -332,48 +308,7 @@ export default function MobileClientPage({ mobileId }: MobilePageProps) {
             </div>
 
             {/* Delivery */}
-            <div>
-              <span className="text-sm font-semibold block mb-2">Delivery</span>
-              <div className="flex gap-2">
-                <input 
-                  type="text" 
-                  placeholder="Enter Pincode" 
-                  className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm"
-                />
-                <Button variant="outline" size="sm">Check</Button>
-              </div>
-            </div>
-
-            {/* Available Offers */}
-            <div>
-              <span className="text-sm font-semibold block mb-2">Available Offers</span>
-              <ul className="space-y-1 text-sm text-gray-700">
-                <li className="flex items-start gap-2">
-                  <span className="text-green-600">•</span>
-                  <span>No Cost EMI available on select cards</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-green-600">•</span>
-                  <span>Bank Offer: 10% off on HDFC Bank cards</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-green-600">•</span>
-                  <span>Exchange Offer: Get extra ₹5000 off on exchange</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-green-600">•</span>
-                  <span>Corporate Discounts Available</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Product Description */}
-            <div>
-              <span className="text-sm font-semibold block mb-2">Product Description</span>
-              <div className="text-sm text-gray-700 bg-gray-50 p-4 rounded-lg max-h-48 overflow-y-auto">
-                {mobile.description || mobile.Description || mobile.details || mobile.Details || "No description available."}
-              </div>
-            </div>
+            {/* Removed delivery pincode input as per request */}
 
             {/* Features */}
             {(mobile.features || mobile.Features) && (mobile.features || mobile.Features).length > 0 && (

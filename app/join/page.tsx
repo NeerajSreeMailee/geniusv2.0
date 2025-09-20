@@ -119,7 +119,6 @@ export default function JoinPage() {
 
       {/* Product Catalog */}
       <section>
-        <FeaturedProducts />
       </section>
 
       {/* Join Us form */}

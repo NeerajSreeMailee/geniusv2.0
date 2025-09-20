@@ -27,14 +27,14 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
     addItem({
       id: product.id,
       productId: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.images?.[0] || "/placeholder.svg",
+      name: productName,
+      price: productPrice,
+      image: productImage,
       maxQuantity: product.stock || 10,
     })
     toast({
       title: "Added to cart",
-      description: `${product.name} has been added to your cart.`,
+      description: `${productName} has been added to your cart.`,
     })
   }
 
@@ -43,19 +43,19 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
       removeFromWishlist(product.id)
       toast({
         title: "Removed from wishlist",
-        description: `${product.name} has been removed from your wishlist.`,
+        description: `${productName} has been removed from your wishlist.`,
       })
     } else {
       addToWishlist({
         id: product.id,
         productId: product.id,
-        name: product.name,
-        price: product.price,
-        image: product.images?.[0] || "/placeholder.svg",
+        name: productName,
+        price: productPrice,
+        image: productImage,
       })
       toast({
         title: "Added to wishlist",
-        description: `${product.name} has been added to your wishlist.`,
+        description: `${productName} has been added to your wishlist.`,
       })
     }
   }
@@ -73,13 +73,34 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
   // Generate properly encoded URL for the product
   const productUrl = `/mobile/${encodeURIComponent(product.id)}`
   
-  const discount = product.originalPrice
+  const discount = product.originalPrice && product.originalPrice > product.price
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0
 
-  // ✅ Safe fallback for images
-  const productImage =
-    product?.images?.[0] || "/placeholder.svg?height=250&width=250&query=product"
+  // ✅ Safe fallback for images - filter out invalid/gs:// URLs
+  const productImage = (() => {
+    if (product?.images && Array.isArray(product.images) && product.images.length > 0) {
+      // Find first valid https:// image URL
+      const validImage = product.images.find(img => 
+        img && 
+        typeof img === 'string' && 
+        img.trim().length > 0 && 
+        img.startsWith('https://')
+      )
+      if (validImage) {
+        return validImage
+      }
+    }
+    return "/placeholder.svg?height=250&width=250&query=product"
+  })()
+
+  // ✅ Safe fallbacks for product data - use transformed fields
+  const productName = product?.name || 'Unnamed Product'
+  const productDescription = product?.description || 'No description available'
+  const productPrice = Number(product?.price || 0)
+  const productOriginalPrice = Number(product?.originalPrice || 0)
+  const productRating = Number(product?.rating || 4.0)
+  const productReviewCount = Number(product?.reviewCount || 0)
 
   if (viewMode === "list") {
     return (
@@ -101,35 +122,19 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
             <div className="flex-1 space-y-2">
             <Link href={productUrl}>
               <h3 className="font-semibold text-lg hover:text-blue-600 transition-colors line-clamp-2">
-                {product.name}
+                {productName}
               </h3>
             </Link>              <p className="text-gray-600 text-sm line-clamp-2">
-                {product.description || "No description available"}
+                {productDescription}
               </p>
 
               <div className="flex items-center space-x-2">
-                <div className="flex items-center">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`h-4 w-4 ${
-                        i < Math.floor(product.rating)
-                          ? "text-yellow-400 fill-current"
-                          : "text-gray-300"
-                      }`}
-                    />
-                  ))}
-                </div>
-                <span className="text-sm text-gray-600">({product.reviewCount || 0})</span>
-              </div>
-
-              <div className="flex items-center space-x-2">
                 <span className="text-xl font-bold text-green-600">
-                  ₹{product.price.toLocaleString()}
+                  ₹{productPrice.toLocaleString()}
                 </span>
-                {product.originalPrice && (
+                {productOriginalPrice > productPrice && (
                   <span className="text-sm text-gray-500 line-through">
-                    ₹{product.originalPrice.toLocaleString()}
+                    ₹{productOriginalPrice.toLocaleString()}
                   </span>
                 )}
               </div>
@@ -251,34 +256,18 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
         <div className="space-y-2">
           <Link href={productUrl}>
             <h3 className="font-semibold text-sm text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2">
-              {product.name}
+              {productName}
             </h3>
           </Link>
-
-          <div className="flex items-center space-x-1">
-            <div className="flex items-center">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  className={`h-3 w-3 ${
-                    i < Math.floor(product.rating)
-                      ? "text-yellow-400 fill-current"
-                      : "text-gray-300"
-                  }`}
-                />
-              ))}
-            </div>
-            <span className="text-xs text-gray-500">({product.reviewCount || 0})</span>
-          </div>
 
           <div className="space-y-1">
             <div className="flex items-center space-x-2">
               <span className="font-bold text-green-600">
-                ₹{product.price.toLocaleString()}
+                ₹{productPrice.toLocaleString()}
               </span>
-              {product.originalPrice && (
+              {productOriginalPrice > productPrice && (
                 <span className="text-xs text-gray-500 line-through">
-                  ₹{product.originalPrice.toLocaleString()}
+                  ₹{productOriginalPrice.toLocaleString()}
                 </span>
               )}
             </div>

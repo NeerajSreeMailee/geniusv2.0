@@ -536,18 +536,7 @@ function AdminProductsClient() {
                     className="col-span-3"
                   />
                 </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="reviews" className="text-right">
-                    Reviews Count
-                  </Label>
-                  <Input
-                    id="reviews"
-                    type="number"
-                    value={form.reviews}
-                    onChange={(e) => setForm({ ...form, reviews: Number.parseInt(e.target.value) || 0 })}
-                    className="col-span-3"
-                  />
-                </div>
+               
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="featured" className="text-right">
                     Featured

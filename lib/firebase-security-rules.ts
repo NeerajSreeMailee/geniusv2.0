@@ -15,6 +15,12 @@ service cloud.firestore {
       allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
     
+    // Mobile collection is readable by all, writable by admins only
+    match /mobile/{mobileId} {
+      allow read: if true;
+      allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
     // Categories are readable by all, writable by admins only
     match /categories/{categoryId} {
       allow read: if true;

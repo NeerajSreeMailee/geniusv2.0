@@ -230,9 +230,7 @@ export default function ProductClientPage({ params }: ProductPageProps) {
           {/* Right Side - Product Details */}
           <div className="lg:col-span-6 space-y-6">
             <div>
-              <h1 className="text-2xl lg:text-3xl font-bold text-blue-900 mb-2">{product.name}</h1>
-              <p className="text-sm text-gray-600">Best Price, EMI, Deals, Reviews</p>
-              
+              <h1 className="text-2xl lg:text-3xl font-bold text-blue-900 mb-2">{product.name}</h1>              
               {/* Price */}
               <div className="flex items-center gap-4 mt-4">
                 <span className="text-3xl font-bold text-blue-900">₹{product.price?.toLocaleString()}</span>
