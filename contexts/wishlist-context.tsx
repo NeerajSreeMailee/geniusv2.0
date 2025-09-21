@@ -1,9 +1,10 @@
 "use client"
 
 import type React from "react"
-import { createContext, useContext, useEffect, useState, useCallback } from "react"
+import { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react"
 import type { WishlistItem } from "@/types"
 import { useToast } from "@/hooks/use-toast"
+import { SafeStorage } from "@/lib/performance-optimization"
 
 interface WishlistContextType {
   items: WishlistItem[]
@@ -22,23 +23,37 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   // 🔹 Load wishlist from localStorage safely
   useEffect(() => {
     try {
-      const savedWishlist = localStorage.getItem("genius-wishlist")
+      const savedWishlist = SafeStorage.getItem("genius-wishlist")
       if (savedWishlist) {
         const parsed = JSON.parse(savedWishlist) as WishlistItem[]
         if (Array.isArray(parsed)) {
-          setItems(parsed)
+          // Convert string dates back to Date objects
+          const itemsWithDates = parsed.map(item => ({
+            ...item,
+            addedAt: new Date(item.addedAt)
+          }))
+          setItems(itemsWithDates)
         }
       }
     } catch (error) {
       console.error("Failed to parse wishlist from localStorage:", error)
-      localStorage.removeItem("genius-wishlist") // reset corrupted storage
+      SafeStorage.removeItem("genius-wishlist") // reset corrupted storage
     }
   }, [])
 
-  // 🔹 Save wishlist to localStorage whenever items change
+  // 🔹 Save wishlist to localStorage whenever items change with debouncing
   useEffect(() => {
     try {
-      localStorage.setItem("genius-wishlist", JSON.stringify(items))
+      const timer = setTimeout(() => {
+        // Convert Date objects to strings for localStorage
+        const itemsToSave = items.map(item => ({
+          ...item,
+          addedAt: item.addedAt instanceof Date ? item.addedAt.toISOString() : item.addedAt
+        }))
+        SafeStorage.setItem("genius-wishlist", JSON.stringify(itemsToSave))
+      }, 100) // Debounce localStorage writes
+      
+      return () => clearTimeout(timer)
     } catch (error) {
       console.error("Failed to save wishlist:", error)
     }
@@ -63,7 +78,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
         description: `${newItem.name} has been saved`,
       })
 
-      return [...currentItems, { ...newItem, addedAt: new Date().toISOString() }]
+      return [...currentItems, { ...newItem, addedAt: new Date() }]
     })
   }, [toast])
 
@@ -98,13 +113,14 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     }
   }, [toast])
 
-  const value: WishlistContextType = {
+  // Memoize context value to prevent unnecessary re-renders
+  const value: WishlistContextType = useMemo(() => ({
     items,
     addItem,
     removeItem,
     isInWishlist,
     clearWishlist,
-  }
+  }), [items])
 
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>
 }

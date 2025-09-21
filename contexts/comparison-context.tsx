@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useState, useCallback, type ReactNode } from "react"
+import { createContext, useContext, useState, useCallback, useMemo, type ReactNode } from "react"
 import { useToast } from "@/hooks/use-toast"
 import type { Product } from "@/types"
 
@@ -82,18 +82,19 @@ export function ComparisonProvider({ children }: { children: ReactNode }) {
     [comparisonProductIds],
   )
 
+  // Memoize context value to prevent unnecessary re-renders
+  const value = useMemo(() => ({
+    comparisonProductIds,
+    comparisonProducts,
+    addToComparison,
+    removeFromComparison,
+    clearComparison,
+    isInComparison,
+    setComparisonProducts,
+  }), [comparisonProductIds, comparisonProducts])
+
   return (
-    <ComparisonContext.Provider
-      value={{
-        comparisonProductIds,
-        comparisonProducts,
-        addToComparison,
-        removeFromComparison,
-        clearComparison,
-        isInComparison,
-        setComparisonProducts,
-      }}
-    >
+    <ComparisonContext.Provider value={value}>
       {children}
     </ComparisonContext.Provider>
   )

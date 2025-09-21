@@ -3,6 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useBrands } from "@/lib/firebase-hooks"
+import { BackgroundPatterns } from "@/components/background-patterns"
 
 export function ShopByBrand() {
   const { brands = [], loading } = useBrands()
@@ -11,17 +12,17 @@ export function ShopByBrand() {
   const visibleBrands = Array.isArray(brands) ? brands : []
 
   return (
-    <section className="py-20 bg-gradient-to-b from-gray-50 to-white">
-      <div className="container-custom">
+    <section className="py-20 bg-gradient-to-br from-orange-50 via-white to-yellow-50 shadow-inner relative overflow-hidden">
+      <BackgroundPatterns />
+      <div className="container-custom relative z-10">
         <div className="flex items-start justify-between">
           {/* Section Header */}
           <div className="mb-12">
             <h2 className="text-[36px] font-bold text-[#004AAD] mb-4">Shop By Brand</h2>
-            <p className="text-[16px] text-[#333333]-600 mb-8 max-w-[750px]">Score unbeatable prices on top-rated tech—but hurry, these offers are ticking away fast. With exclusive discounts and a live countdown, now’s the time to grab your next gadget before the clock runs out.</p>
+            <p className="text-[16px] text-[#333333]-600 mb-8 max-w-[750px]">Score unbeatable prices on top-rated tech—but hurry, these offers are ticking away fast. With exclusive discounts and a live countdown, now's the time to grab your next gadget before the clock runs out.</p>
           </div>
 
-          {/* Button */}
-          <button className="hiddle lg:block bg-[#FFCC01] text-white px-6 py-3 rounded-full shadow-lg w-[150px] ">view all</button>        </div>
+        </div>
 
         {/* Brands Grid */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
@@ -32,7 +33,7 @@ export function ShopByBrand() {
               <Link
                 key={brand.id}
                 href={`/brand/${brand.slug}`}
-                className="group relative bg-white border border-gray-200 rounded-xl p-6 hover:border-orange-500 hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+                className="group relative bg-white border border-gray-200 rounded-xl p-6 hover:border-orange-500 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 glass-card floating-card"
               >
                 {/* Popular Badge */}
                 {brand.featured || brand.isPopular ? (

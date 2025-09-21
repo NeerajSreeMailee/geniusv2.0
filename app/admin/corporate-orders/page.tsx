@@ -102,12 +102,12 @@ export default function AdminCorporateOrdersPage() {
     switch (status) {
       case "pending":
         return "secondary"
-      case "approved":
+      case "contacted":
         return "default"
-      case "rejected":
-        return "destructive"
       case "quoted":
         return "outline"
+      case "closed":
+        return "destructive"
       default:
         return "secondary"
     }
@@ -120,6 +120,79 @@ export default function AdminCorporateOrdersPage() {
         <AdminHeader />
         <main className="flex-1 p-6">
           <h1 className="text-3xl font-bold mb-6">Corporate Orders Management</h1>
+
+          {/* Shop by Category and Brand Section */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            {/* Shop by Category */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Shop by Category</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                  <Button variant="outline" className="h-auto py-4 flex flex-col items-center justify-center">
+                    <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mb-2" />
+                    <span className="text-sm font-medium">Electronics</span>
+                  </Button>
+                  <Button variant="outline" className="h-auto py-4 flex flex-col items-center justify-center">
+                    <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mb-2" />
+                    <span className="text-sm font-medium">Clothing</span>
+                  </Button>
+                  <Button variant="outline" className="h-auto py-4 flex flex-col items-center justify-center">
+                    <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mb-2" />
+                    <span className="text-sm font-medium">Home & Kitchen</span>
+                  </Button>
+                  <Button variant="outline" className="h-auto py-4 flex flex-col items-center justify-center">
+                    <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mb-2" />
+                    <span className="text-sm font-medium">Beauty</span>
+                  </Button>
+                  <Button variant="outline" className="h-auto py-4 flex flex-col items-center justify-center">
+                    <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mb-2" />
+                    <span className="text-sm font-medium">Sports</span>
+                  </Button>
+                  <Button variant="outline" className="h-auto py-4 flex flex-col items-center justify-center">
+                    <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mb-2" />
+                    <span className="text-sm font-medium">Books</span>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Shop by Brand */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Shop by Brand</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                  <Button variant="outline" className="h-auto py-4 flex flex-col items-center justify-center">
+                    <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mb-2" />
+                    <span className="text-sm font-medium">Apple</span>
+                  </Button>
+                  <Button variant="outline" className="h-auto py-4 flex flex-col items-center justify-center">
+                    <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mb-2" />
+                    <span className="text-sm font-medium">Samsung</span>
+                  </Button>
+                  <Button variant="outline" className="h-auto py-4 flex flex-col items-center justify-center">
+                    <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mb-2" />
+                    <span className="text-sm font-medium">Nike</span>
+                  </Button>
+                  <Button variant="outline" className="h-auto py-4 flex flex-col items-center justify-center">
+                    <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mb-2" />
+                    <span className="text-sm font-medium">Sony</span>
+                  </Button>
+                  <Button variant="outline" className="h-auto py-4 flex flex-col items-center justify-center">
+                    <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mb-2" />
+                    <span className="text-sm font-medium">Adidas</span>
+                  </Button>
+                  <Button variant="outline" className="h-auto py-4 flex flex-col items-center justify-center">
+                    <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mb-2" />
+                    <span className="text-sm font-medium">LG</span>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
           <Card>
             <CardHeader>
@@ -150,12 +223,12 @@ export default function AdminCorporateOrdersPage() {
                         <TableRow key={inquiry.id}>
                           <TableCell className="font-medium">{inquiry.companyName}</TableCell>
                           <TableCell>{inquiry.contactPerson}</TableCell>
-                          <TableCell>{inquiry.contactEmail}</TableCell>
-                          <TableCell>{inquiry.contactPhone || "N/A"}</TableCell>
+                          <TableCell>{inquiry.email}</TableCell>
+                          <TableCell>{inquiry.phone || "N/A"}</TableCell>
                           <TableCell>
                             <Badge variant={getStatusBadgeVariant(inquiry.status)}>{inquiry.status}</Badge>
                           </TableCell>
-                          <TableCell>{inquiry.estimatedBudget || "N/A"}</TableCell>
+                          <TableCell>{inquiry.budget || "N/A"}</TableCell>
                           <TableCell>{inquiry.createdAt?.toLocaleDateString()}</TableCell>
                           <TableCell className="text-right">
                             <DropdownMenu>
@@ -172,7 +245,7 @@ export default function AdminCorporateOrdersPage() {
                                       onSelect={(e) => {
                                         e.preventDefault()
                                         setSelectedInquiry(inquiry)
-                                        setPricingDetails(inquiry.specialPricing || "")
+                                        setPricingDetails("") // Reset pricing details
                                       }}
                                     >
                                       <MessageSquare className="mr-2 h-4 w-4" /> View Details / Quote
@@ -185,16 +258,16 @@ export default function AdminCorporateOrdersPage() {
                                     <div className="grid gap-4 py-4">
                                       <p>
                                         <strong>Contact:</strong> {selectedInquiry?.contactPerson} (
-                                        {selectedInquiry?.contactEmail}, {selectedInquiry?.contactPhone})
+                                        {selectedInquiry?.email}, {selectedInquiry?.phone})
                                       </p>
                                       <p>
-                                        <strong>Budget:</strong> {selectedInquiry?.estimatedBudget || "N/A"}
+                                        <strong>Budget:</strong> {selectedInquiry?.budget || "N/A"}
                                       </p>
                                       <p>
-                                        <strong>Products:</strong> {selectedInquiry?.requiredProducts || "N/A"}
+                                        <strong>Requirements:</strong> {selectedInquiry?.requirements || "N/A"}
                                       </p>
                                       <p>
-                                        <strong>Details:</strong> {selectedInquiry?.inquiryDetails}
+                                        <strong>Details:</strong> {selectedInquiry?.requirements}
                                       </p>
                                       <p>
                                         <strong>Status:</strong>{" "}
@@ -224,22 +297,22 @@ export default function AdminCorporateOrdersPage() {
                                 </Dialog>
 
                                 <DropdownMenuItem
-                                  onClick={() => handleStatusUpdate(inquiry.id, "approved")}
-                                  disabled={isUpdating || inquiry.status === "approved"}
+                                  onClick={() => handleStatusUpdate(inquiry.id, "contacted")}
+                                  disabled={isUpdating || inquiry.status === "contacted"}
                                 >
-                                  <CheckCircle className="mr-2 h-4 w-4" /> Mark as Approved
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() => handleStatusUpdate(inquiry.id, "rejected")}
-                                  disabled={isUpdating || inquiry.status === "rejected"}
-                                >
-                                  <XCircle className="mr-2 h-4 w-4" /> Mark as Rejected
+                                  <CheckCircle className="mr-2 h-4 w-4" /> Mark as Contacted
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onClick={() => handleStatusUpdate(inquiry.id, "quoted")}
                                   disabled={isUpdating || inquiry.status === "quoted"}
                                 >
                                   <DollarSign className="mr-2 h-4 w-4" /> Mark as Quoted
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => handleStatusUpdate(inquiry.id, "closed")}
+                                  disabled={isUpdating || inquiry.status === "closed"}
+                                >
+                                  <XCircle className="mr-2 h-4 w-4" /> Mark as Closed
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>

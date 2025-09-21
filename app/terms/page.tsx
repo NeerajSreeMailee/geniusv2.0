@@ -1,269 +1,109 @@
+import Link from "next/link"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Scale, ShoppingCart, CreditCard, Truck, RotateCcw } from "lucide-react"
+import { BackgroundPatterns } from "@/components/background-patterns"
 
 export default function TermsOfServicePage() {
   const sections = [
     {
-      icon: Scale,
-      title: "Acceptance of Terms",
-      content: [
-        "By accessing and using our website, you accept and agree to be bound by these Terms of Service",
-        "If you do not agree to these terms, please do not use our services",
-        "We reserve the right to modify these terms at any time",
-        "Continued use of our services constitutes acceptance of modified terms",
-      ],
-    },
-    {
       icon: ShoppingCart,
-      title: "Product Information & Ordering",
+      title: "Product Information",
       content: [
-        "We strive to provide accurate product descriptions and pricing",
-        "Colors and specifications may vary slightly from images shown",
-        "We reserve the right to limit quantities and refuse orders",
-        "All orders are subject to acceptance and availability",
-        "Prices are subject to change without notice",
+        "We strive for accurate product descriptions",
+        "Prices may change without notice",
+        "Quantities are limited and orders subject to acceptance",
       ],
     },
     {
       icon: CreditCard,
       title: "Payment Terms",
       content: [
-        "Payment is required at the time of order placement",
-        "We accept major credit cards, debit cards, UPI, and digital wallets",
-        "All payments are processed securely through certified payment gateways",
-        "Cash on Delivery available for eligible orders",
-        "Failed payments may result in order cancellation",
+        "Payment required at order placement",
+        "We accept major payment methods",
+        "Processed securely through certified gateways",
       ],
     },
-    {
-      icon: Truck,
-      title: "Shipping & Delivery",
-      content: [
-        "Delivery times are estimates and not guaranteed",
-        "Shipping charges apply as per our shipping policy",
-        "Risk of loss passes to you upon delivery",
-        "You must inspect items upon delivery and report damages immediately",
-        "Delivery attempts are limited; unclaimed packages may be returned",
-      ],
-    },
+    
     {
       icon: RotateCcw,
       title: "Returns & Refunds",
       content: [
-        "Returns accepted within 7 days of delivery for unopened items",
-        "Items must be in original condition with all packaging",
-        "Refunds processed within 7-10 business days after return approval",
-        "Return shipping costs may apply unless item is defective",
-        "Some items may not be eligible for return due to hygiene reasons",
+        "Returns within 7 days for unopened items",
+        "Items must be in original condition",
+        "Refunds processed within 7-10 business days",
       ],
     },
   ]
 
   return (
-    <div className="min-h-screen bg-background pt-24">
-      <Header />
+    <div className="max-h-screen overflow-y-auto">
+      <BackgroundPatterns variant="minimal" />
+      <div className="relative z-10">
+        <Header />
 
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-[#004AAD] to-[#2563EB] text-white py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Terms of Service</h1>
-          <p className="text-xl mb-4">Please read these terms carefully before using our services.</p>
-          <p className="text-sm opacity-90">Last updated: January 15, 2024</p>
-        </div>
-      </section>
+        {/* Hero Section */}
+        <section className="pt-32 pb-20">
+          <div className="absolute inset-0 opacity-10">
+            <div className="floating-dots-bg w-full h-full"></div>
+          </div>
+          <div className="container mx-auto px-4 text-center relative z-10">
+            <h1 className="text-4xl md:text-6xl font-bold mb-6">Terms of Service</h1>
+            <p className="text-xl md:text-2xl max-w-3xl mx-auto mb-6">
+              Please read these terms carefully before using our services.
+            </p>
+            <p className="text-amber-100 text-lg"></p>
+          </div>
+        </section>
 
-
-      <div className="container mx-auto px-4 py-16">
-        {/* Introduction */}
-        <div className="max-w-4xl mx-auto mb-12">
-          <Card>
-            <CardContent className="p-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Welcome to Genius Technology</h2>
-              <p className="text-gray-700 mb-4">
-                These Terms of Service ("Terms") govern your use of our website and services provided by Genius
-                Technology. By accessing or using our services, you agree to be bound by these Terms.
-              </p>
-              <p className="text-gray-700">
-                Please read these Terms carefully. If you do not agree with any part of these terms, then you may not
-                access the service.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Terms Sections */}
-        <div className="max-w-4xl mx-auto space-y-8">
-          {sections.map((section, index) => (
-            <Card
-              key={index}
-              className="bg-white border-l-4 border-[#004AAD] shadow-sm hover:shadow-md transition-transform hover:scale-[1.01]"
-            >
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-3">
-                  <section.icon className="h-6 w-6 text-[#004AAD]" />
-                  <span>{section.title}</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-2">
-                  {section.content.map((item, itemIndex) => (
-                    <li key={itemIndex} className="flex items-start space-x-2">
-                      <div className="w-2 h-2 bg-[#004AAD] rounded-full mt-2 flex-shrink-0"></div>
-                      <span className="text-gray-700">{item}</span>
-                    </li>
-                  ))}
-                </ul>
+        <div className="container mx-auto px-4 py-20">
+          {/* Introduction */}
+          <div className="max-w-4xl mx-auto mb-16">
+            <Card className="bg-white/90 backdrop-blur-sm border border-white/80 shadow-2xl rounded-3xl overflow-hidden">
+              <CardContent className="p-8">
+                <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Welcome to Genius Technology</h2>
+                <p className="text-gray-700 text-lg text-center">
+                  These Terms govern your use of our website and services. By accessing our services, you agree to these Terms.
+                </p>
               </CardContent>
             </Card>
-          ))}
-        </div>
+          </div>
 
-
-        {/* Additional Terms */}
-        <div className="max-w-4xl mx-auto mt-12 space-y-8">
-          <Card>
-            <CardHeader>
-              <CardTitle>User Accounts</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4 text-gray-700">
-                <p>When you create an account with us, you must provide accurate and complete information.</p>
-                <ul className="space-y-2 ml-4">
-                  <li>• You are responsible for safeguarding your account password</li>
-                  <li>• You must notify us immediately of any unauthorized use</li>
-                  <li>• We reserve the right to terminate accounts that violate our terms</li>
-                  <li>• One account per person; multiple accounts may be suspended</li>
-                </ul>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Prohibited Uses</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-700 mb-4">You may not use our service:</p>
-              <ul className="space-y-2 text-gray-700 ml-4">
-                <li>• For any unlawful purpose or to solicit others to perform unlawful acts</li>
-                <li>• To violate any international, federal, provincial, or state regulations or laws</li>
-                <li>• To transmit or procure the sending of any advertising or promotional material</li>
-                <li>• To impersonate or attempt to impersonate the company or other users</li>
-                <li>• To engage in any other conduct that restricts or inhibits anyone's use of the website</li>
-              </ul>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Intellectual Property Rights</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4 text-gray-700">
-                <p>
-                  The service and its original content, features, and functionality are and will remain the exclusive
-                  property of Genius Technology and its licensors.
-                </p>
-                <ul className="space-y-2 ml-4">
-                  <li>• All trademarks, logos, and brand names are our property</li>
-                  <li>• You may not reproduce, distribute, or create derivative works</li>
-                  <li>• Product images and descriptions are protected by copyright</li>
-                  <li>• Unauthorized use may result in legal action</li>
-                </ul>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Limitation of Liability</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4 text-gray-700">
-                <p>
-                  In no event shall Genius Technology, nor its directors, employees, partners, agents, suppliers, or
-                  affiliates, be liable for any indirect, incidental, special, consequential, or punitive damages.
-                </p>
-                <ul className="space-y-2 ml-4">
-                  <li>• Our liability is limited to the amount you paid for the product</li>
-                  <li>• We are not responsible for third-party services or products</li>
-                  <li>• Force majeure events are beyond our control</li>
-                  <li>• Some jurisdictions do not allow limitation of liability</li>
-                </ul>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Governing Law</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-700">
-                These Terms shall be interpreted and governed by the laws of India. Any disputes arising from these
-                terms shall be subject to the exclusive jurisdiction of the courts in Gurgaon, Haryana.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Changes to Terms</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4 text-gray-700">
-                <p>
-                  We reserve the right to modify or replace these Terms at any time. If a revision is material, we will
-                  try to provide at least 30 days notice prior to any new terms taking effect.
-                </p>
-                <p>
-                  Your continued use of the service after we post any modifications to the Terms on this page will
-                  constitute your acknowledgment of the modifications and your consent to abide by the modified Terms.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Contact Information */}
-          <Card className="bg-gradient-to-r from-[#004AAD] to-[#2563EB] text-white shadow-lg">
-            <CardContent className="p-10 text-center space-y-6">
-              <h3 className="text-2xl font-bold">Questions About These Terms?</h3>
-              <p className="opacity-90 max-w-2xl mx-auto">
-                If you have any questions about these Terms of Service, please contact us:
-              </p>
-
-              <div className="space-y-3">
-                <p className="flex items-center justify-center space-x-2">
-                  <span className="font-semibold">📧 Email:</span>
-                  <span>legal@geniustech.com</span>
-                </p>
-                <p className="flex items-center justify-center space-x-2">
-                  <span className="font-semibold">📞 Phone:</span>
-                  <span>+91 98765 43210</span>
-                </p>
-                <p className="flex items-center justify-center space-x-2">
-                  <span className="font-semibold">📍 Address:</span>
-                  <span>123 Tech Park, Sector 18, Gurgaon, Haryana 122015</span>
-                </p>
-              </div>
-
-              <div>
-                <a
-                  href="/contact"
-                  className="inline-block mt-6 px-6 py-3 bg-yellow-400 text-black font-semibold rounded-lg shadow hover:bg-yellow-500 transition"
+          {/* Terms Sections */}
+          <div className="max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {sections.map((section, index) => (
+                <Card
+                  key={index}
+                  className="bg-white/90 backdrop-blur-sm border border-white/80 shadow-xl rounded-2xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1"
                 >
-                  Contact Us
-                </a>
-              </div>
-            </CardContent>
-          </Card>
-
+                  <CardHeader className="pb-4">
+                    <CardTitle className="flex flex-col items-center space-y-3 text-lg">
+                      <div className="p-3 rounded-xl bg-amber-100 text-amber-600">
+                        <section.icon className="h-6 w-6" />
+                      </div>
+                      <span className="text-gray-900 text-xl font-bold">{section.title}</span>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-0">
+                    <ul className="space-y-3">
+                      {section.content.map((item, itemIndex) => (
+                        <li key={itemIndex} className="flex items-start space-x-3">
+                          <div className="mt-2 w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0"></div>
+                          <span className="text-gray-700">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
 
-      <Footer />
+        <Footer />
+      </div>
     </div>
   )
 }

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Star, Heart, ShoppingCart, Clock } from "lucide-react"
+import { Heart, ShoppingCart, Clock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { useCart } from "@/contexts/cart-context"
@@ -50,8 +50,6 @@ export function TrendingDeals() {
           originalPrice: originalPrice,
           salePrice: salePrice,
           discount: discount,
-          rating: mobile.rating || 4.0,
-          reviewCount: mobile.reviewCount || 0,
           timeLeft: Math.floor(Math.random() * 86400) + 3600, // Random time between 1-25 hours
           stock: mobile.stock || 1,
           sold: Math.floor(Math.random() * 50) + 10, // Random sold count
@@ -228,16 +226,6 @@ function DealCard({
         <div className="flex items-center gap-3 mb-2">
           <span className="bg-[#004AAD] text-white text-xs font-bold px-3 py-1 rounded-full">{deal.discount}% off</span>
           <span className="text-[#004AAD] text-xs font-bold">Limited Time Deal</span>
-        </div>
-        {/* Rating */}
-        <div className="flex items-center mb-1">
-          {[...Array(5)].map((_, i) => (
-            <Star
-              key={i}
-              size={18}
-              className={i < Math.floor(deal.rating) ? "text-[#FFCC01] fill-[#FFCC01]" : "text-gray-300"}
-            />
-          ))}
         </div>
         {/* Product Name */}
         <h3 className="font-bold text-[#004AAD] text-lg mb-1">{deal.name}</h3>

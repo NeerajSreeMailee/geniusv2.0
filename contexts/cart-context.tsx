@@ -2,9 +2,10 @@
 
 import type React from "react"
 
-import { createContext, useContext, useEffect, useState } from "react"
+import { createContext, useContext, useEffect, useState, useMemo, useCallback } from "react"
 import type { CartItem } from "@/types"
 import { useToast } from "@/hooks/use-toast"
+import { SafeStorage } from "@/lib/performance-optimization"
 
 interface CartContextType {
   items: CartItem[]
@@ -28,43 +29,69 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountAmount: number } | null>(null)
   const { toast } = useToast()
 
-  // Load cart from localStorage on mount
+  // Load cart from localStorage on mount with error handling
   useEffect(() => {
-    const savedCart = localStorage.getItem("genius-cart")
-    if (savedCart) {
-      setItems(JSON.parse(savedCart))
-    }
-    
-    // Load applied coupon from localStorage
-    const savedCoupon = localStorage.getItem("genius-cart-coupon")
-    if (savedCoupon) {
-      setAppliedCoupon(JSON.parse(savedCoupon))
+    try {
+      const savedCart = SafeStorage.getItem("genius-cart")
+      if (savedCart) {
+        const parsed = JSON.parse(savedCart)
+        if (Array.isArray(parsed)) {
+          setItems(parsed)
+        }
+      }
+      
+      // Load applied coupon from localStorage
+      const savedCoupon = SafeStorage.getItem("genius-cart-coupon")
+      if (savedCoupon) {
+        const parsed = JSON.parse(savedCoupon)
+        if (parsed && typeof parsed === 'object') {
+          setAppliedCoupon(parsed)
+        }
+      }
+    } catch (error) {
+      console.error("Failed to load cart from localStorage:", error)
+      SafeStorage.removeItem("genius-cart")
+      SafeStorage.removeItem("genius-cart-coupon")
     }
   }, [])
 
-  // Save cart to localStorage whenever items change
+  // Save cart to localStorage whenever items change with debouncing
   useEffect(() => {
-    localStorage.setItem("genius-cart", JSON.stringify(items))
+    if (items.length > 0 || SafeStorage.getItem("genius-cart")) {
+      try {
+        const timer = setTimeout(() => {
+          SafeStorage.setItem("genius-cart", JSON.stringify(items))
+        }, 100) // Debounce localStorage writes
+        
+        return () => clearTimeout(timer)
+      } catch (error) {
+        console.error("Failed to save cart to localStorage:", error)
+      }
+    }
   }, [items])
 
-  // Save coupon to localStorage whenever it changes
+  // Save coupon to localStorage whenever it changes with debouncing
   useEffect(() => {
-    if (appliedCoupon) {
-      localStorage.setItem("genius-cart-coupon", JSON.stringify(appliedCoupon))
-    } else {
-      localStorage.removeItem("genius-cart-coupon")
+    try {
+      const timer = setTimeout(() => {
+        if (appliedCoupon) {
+          SafeStorage.setItem("genius-cart-coupon", JSON.stringify(appliedCoupon))
+        } else {
+          SafeStorage.removeItem("genius-cart-coupon")
+        }
+      }, 100) // Debounce localStorage writes
+      
+      return () => clearTimeout(timer)
+    } catch (error) {
+      console.error("Failed to save coupon to localStorage:", error)
     }
   }, [appliedCoupon])
 
-  const addToCart = (productId: string, quantity: number, price: number, selectedOptions?: Record<string, string>) => {
-    // Find existing product in cart with same options
-    const existingItem = items.find(item => 
-      item.productId === productId && 
-      JSON.stringify(item.selectedOptions || {}) === JSON.stringify(selectedOptions || {})
-    )
+  const addToCart = useCallback((productId: string, quantity: number, price: number, selectedOptions?: Record<string, string>) => {
+    const existingItem = items.find((item) => item.productId === productId)
 
     if (existingItem) {
-      // Update quantity of existing item
+      // Update quantity of existing item without stock limit check
       updateQuantity(productId, existingItem.quantity + quantity)
     } else {
       // Add new item with selectedOptions
@@ -74,33 +101,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         name: "Product", // This will be updated when product details are fetched
         price,
         image: "/placeholder.svg",
-        maxQuantity: 10,
+        maxQuantity: 999999, // Set a very high max quantity to effectively remove limits
         selectedOptions: selectedOptions || undefined
       })
     }
-  }
+  }, [items])
 
-  const addItem = (newItem: Omit<CartItem, "quantity">) => {
+  const addItem = useCallback((newItem: Omit<CartItem, "quantity">) => {
     setItems((currentItems) => {
       const existingItem = currentItems.find((item) => item.productId === newItem.productId)
 
       if (existingItem) {
-        if (existingItem.quantity >= existingItem.maxQuantity) {
-          toast({
-            title: "Cannot add more",
-            description: `Maximum ${existingItem.maxQuantity} items allowed`,
-            variant: "destructive",
-          })
-          return currentItems
-        }
-
+        // Remove the quantity limit check and use the specified quantity
         toast({
           title: "Item updated",
           description: `${newItem.name} quantity increased`,
         })
 
         return currentItems.map((item) =>
-          item.productId === newItem.productId ? { ...item, quantity: item.quantity + 1 } : item,
+          item.productId === newItem.productId ? { ...item, quantity: item.quantity + (newItem as any).quantity || 1 } : item,
         )
       }
 
@@ -109,11 +128,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         description: `${newItem.name} has been added to your cart`,
       })
 
-      return [...currentItems, { ...newItem, quantity: 1 }]
+      // Use the specified quantity or default to 1
+      const quantity = (newItem as any).quantity || 1;
+      return [...currentItems, { ...newItem, quantity }]
     })
-  }
+  }, [toast])
 
-  const removeItem = (productId: string) => {
+  const removeItem = useCallback((productId: string) => {
     setItems((currentItems) => {
       const item = currentItems.find((item) => item.productId === productId)
       if (item) {
@@ -124,9 +145,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return currentItems.filter((item) => item.productId !== productId)
     })
-  }
+  }, [toast])
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = useCallback((productId: string, quantity: number) => {
     if (quantity <= 0) {
       removeItem(productId)
       return
@@ -135,47 +156,41 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems((currentItems) =>
       currentItems.map((item) => {
         if (item.productId === productId) {
-          const newQuantity = Math.min(quantity, item.maxQuantity)
-          if (newQuantity !== quantity) {
-            toast({
-              title: "Quantity adjusted",
-              description: `Maximum ${item.maxQuantity} items allowed`,
-              variant: "destructive",
-            })
-          }
-          return { ...item, quantity: newQuantity }
+          // Remove the max quantity check
+          return { ...item, quantity: quantity }
         }
         return item
       }),
     )
-  }
+  }, [])
 
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     setItems([])
     setAppliedCoupon(null)
     toast({
       title: "Cart cleared",
       description: "All items have been removed from your cart",
     })
-  }
+  }, [toast])
 
-  const getTotalItems = () => {
+  const getTotalItems = useCallback(() => {
     return items.reduce((total, item) => total + item.quantity, 0)
-  }
+  }, [items])
 
-  const getTotalPrice = () => {
+  const getTotalPrice = useCallback(() => {
     return items.reduce((total, item) => total + item.price * item.quantity, 0)
-  }
+  }, [items])
 
-  const applyCoupon = (code: string, discountAmount: number) => {
+  const applyCoupon = useCallback((code: string, discountAmount: number) => {
     setAppliedCoupon({ code, discountAmount })
-  }
+  }, [])
 
-  const removeCoupon = () => {
+  const removeCoupon = useCallback(() => {
     setAppliedCoupon(null)
-  }
+  }, [])
 
-  const value = {
+  // Memoize context value to prevent unnecessary re-renders
+  const value = useMemo(() => ({
     items,
     addItem,
     addToCart,
@@ -187,7 +202,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     appliedCoupon,
     applyCoupon,
     removeCoupon
-  }
+  }), [items, appliedCoupon])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

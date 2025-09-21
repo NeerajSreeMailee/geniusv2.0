@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo, useCallback } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
@@ -29,17 +29,70 @@ export function Header() {
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
-  const productCategories = [
+  // Close dropdowns when pathname changes
+  useEffect(() => {
+    setIsProductsOpen(false)
+    setIsMenuOpen(false)
+  }, [pathname])
+
+  // Memoize product categories to prevent unnecessary re-renders
+  const productCategories = useMemo(() => [
     {
       title: "Display",
-   
     },
     {
       title: "Battery",
-      
     },
-    
-  ]
+  ], [])
+
+  // Memoize navigation items to prevent unnecessary re-renders
+  const navigationItems = useMemo(() => [
+    { name: "Home", href: "/" },
+    { name: "Products", href: "/products" },
+    { name: "About", href: "/about" },
+    { name: "Contact", href: "/contact" },
+    { name: "Design Patterns", href: "/design-patterns" },
+  ], [])
+
+  // Memoize cart item count to prevent unnecessary re-renders
+  const cartItemCount = useMemo(() => getTotalItems(), [getTotalItems])
+
+  // Memoize wishlist item count to prevent unnecessary re-renders
+  const wishlistItemCount = useMemo(() => wishlistItems.length, [wishlistItems])
+
+  // Toggle products dropdown
+  const toggleProductsDropdown = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsProductsOpen(prev => !prev)
+  }, [])
+
+  // Close products dropdown
+  const closeProductsDropdown = useCallback(() => {
+    setIsProductsOpen(false)
+  }, [])
+
+  // Toggle mobile menu
+  const toggleMobileMenu = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsMenuOpen(prev => !prev)
+  }, [])
+
+  // Close all menus
+  const closeAllMenus = useCallback(() => {
+    setIsProductsOpen(false)
+    setIsMenuOpen(false)
+  }, [])
+
+  // Handle logout
+  const handleLogout = useCallback(async (e: React.MouseEvent) => {
+    e.preventDefault();
+    try {
+      await logout();
+      closeAllMenus();
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  }, [logout, closeAllMenus])
 
   return (
     <header
@@ -49,17 +102,19 @@ export function Header() {
     >
       <div className="flex items-center justify-between px-[30px] bg-primary h-[100px]">
           {/* Logo */}
-          <Image
+          <Link href="/">
+            <Image
               src="/logo.png"
               alt="Genius Technology"
               width={150}
               height={90}
-              className=""
+              className="cursor-pointer"
             />
+          </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center text-white ml-[30px]">
-            <Link href="/" className="nav-link px-[10px] py-[5px] flex flex-col items-center">
+            <Link href="/" className="nav-link px-[10px] py-[5px] flex flex-col items-center" onClick={closeAllMenus}>
               <span className="relative inline-block">
                 HOME
                 {pathname === "/" && (
@@ -70,7 +125,7 @@ export function Header() {
 
             <div className="relative">
               <button 
-              onClick={() => setIsProductsOpen(!isProductsOpen)}
+              onClick={toggleProductsDropdown}
               className="nav-link flex items-center px-[10px] py-[5px]"
               >
               <span className="relative inline-block">
@@ -88,14 +143,14 @@ export function Header() {
                 <Link 
                 href="/products/display" 
                 className="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:text-orange-500"
-                onClick={() => setIsProductsOpen(false)}
+                onClick={closeProductsDropdown}
                 >
                 Display
                 </Link>
                 <Link 
                 href="/products/battery" 
                 className="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:text-orange-500"
-                onClick={() => setIsProductsOpen(false)}
+                onClick={closeProductsDropdown}
                 >
                 Battery
                 </Link>
@@ -103,7 +158,7 @@ export function Header() {
               )}
             </div>
 
-            <Link href="/corporate" className="nav-link px-[10px] py-[5px] flex flex-col items-center">
+            <Link href="/corporate" className="nav-link px-[10px] py-[5px] flex flex-col items-center" onClick={closeAllMenus}>
               <span className="relative inline-block">
                 CORPORATE ORDERS
                 {pathname === "/corporate" && (
@@ -111,7 +166,7 @@ export function Header() {
                 )}
               </span>
             </Link>
-            <Link href="/join" className="nav-link px-[10px] py-[5px] flex flex-col items-center">
+            <Link href="/join" className="nav-link px-[10px] py-[5px] flex flex-col items-center" onClick={closeAllMenus}>
               <span className="relative inline-block">
                 JOIN WITH US
                 {pathname === "/join" && (
@@ -119,7 +174,7 @@ export function Header() {
                 )}
               </span>
             </Link>
-            <Link href="/about" className="nav-link px-[10px] py-[5px] flex flex-col items-center">
+            <Link href="/about" className="nav-link px-[10px] py-[5px] flex flex-col items-center" onClick={closeAllMenus}>
             <span className="relative inline-block">
               ABOUT US
               {pathname === "/about" && (
@@ -152,21 +207,22 @@ export function Header() {
             <Link
               href="/wishlist"
               className="relative p-2 hover:bg-white-100 rounded-full transition-colors duration-200"
+              onClick={closeAllMenus}
             >
               <Heart size={24} className="text-white hover:text-[#004AAD]" />
-              {wishlistItems.length > 0 && (
+              {wishlistItemCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                  {wishlistItems.length}
+                  {wishlistItemCount}
                 </span>
               )}
             </Link>
 
             {/* Cart */}
-            <Link href="/cart" className="relative p-2 hover:bg-gray-100 rounded-full transition-colors duration-200">
+            <Link href="/cart" className="relative p-2 hover:bg-gray-100 rounded-full transition-colors duration-200" onClick={closeAllMenus}>
               <ShoppingCart size={24} className="text-white hover:text-[#004AAD]" />
-              {getTotalItems() > 0 && (
+              {cartItemCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-orange-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                  {getTotalItems()}
+                  {cartItemCount}
                 </span>
               )}
             </Link>
@@ -176,6 +232,7 @@ export function Header() {
               <button
                 className="p-2 hover:bg-white-100 rounded-full transition-colors duration-200"
                 title="User Account"
+                onClick={closeAllMenus}
               >
                 <User size={24} className="text-white hover:text-[#004AAD]" />
               </button>
@@ -185,12 +242,12 @@ export function Header() {
                 {user ? (
                   <>
                     
-                    <Link href="/my-account" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                    <Link href="/my-account" className="block px-4 py-2 text-gray-700 hover:bg-gray-100" onClick={closeAllMenus}>
                       My Account
                     </Link>
                     
                     <button
-                      onClick={logout}
+                      onClick={handleLogout}
                       className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
                     >
                       Sign Out
@@ -198,10 +255,10 @@ export function Header() {
                   </>
                 ) : (
                   <>
-                    <Link href="/login" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                    <Link href="/login" className="block px-4 py-2 text-gray-700 hover:bg-gray-100" onClick={closeAllMenus}>
                       Sign In
                     </Link>
-                    <Link href="/register" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                    <Link href="/register" className="block px-4 py-2 text-gray-700 hover:bg-gray-100" onClick={closeAllMenus}>
                       Create Account
                     </Link>
                   </>
@@ -211,7 +268,7 @@ export function Header() {
 
             {/* Mobile Menu Button */}
             <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              onClick={toggleMobileMenu}
               className="lg:hidden p-2 hover:bg-gray-100 rounded-full transition-colors duration-200"
             >
               {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -236,19 +293,19 @@ export function Header() {
 
               {/* Mobile Navigation */}
               <nav className="px-4 space-y-2">
-                <Link href="/" className="block py-2 text-gray-700 hover:text-orange-500">
+                <Link href="/" className="block py-2 text-gray-700 hover:text-orange-500" onClick={closeAllMenus}>
                   HOME
                 </Link>
-                <Link href="/products" className="block py-2 text-gray-700 hover:text-orange-500">
+                <Link href="/products" className="block py-2 text-gray-700 hover:text-orange-500" onClick={closeAllMenus}>
                   OUR PRODUCTS
                 </Link>
-                <Link href="/corporate" className="block py-2 text-gray-700 hover:text-orange-500">
+                <Link href="/corporate" className="block py-2 text-gray-700 hover:text-orange-500" onClick={closeAllMenus}>
                   CORPORATE ORDERS
                 </Link>
-                <Link href="/join" className="block py-2 text-gray-700 hover:text-orange-500">
+                <Link href="/join" className="block py-2 text-gray-700 hover:text-orange-500" onClick={closeAllMenus}>
                   JOIN WITH US
                 </Link>
-                <Link href="/about" className="block py-2 text-gray-700 hover:text-orange-500">
+                <Link href="/about" className="block py-2 text-gray-700 hover:text-orange-500" onClick={closeAllMenus}>
                   ABOUT US
                 </Link>
               </nav>

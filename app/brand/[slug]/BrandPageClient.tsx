@@ -13,6 +13,7 @@ import { ProductFilters } from "@/components/product-filters"
 import { useCategories } from "@/lib/firebase-hooks"
 import { Card } from "@/components/ui/card"
 import { useMemo, useState, useEffect } from "react"
+import { BackgroundPatterns } from "@/components/background-patterns"
 
 interface BrandPageProps {
   params: {
@@ -167,9 +168,10 @@ export default function BrandPageClient({ params }: BrandPageProps) {
   ]
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-gradient-to-br from-orange-50 via-white to-yellow-50 shadow-inner relative overflow-hidden pt-16">
+      <BackgroundPatterns />
       <Header />
-      <main className="flex-1 container mx-auto px-4 py-8">
+      <main className="flex-1 container mx-auto px-4 py-8 relative z-10">
         <Breadcrumb items={breadcrumbs} />
         <h1 className="text-3xl font-bold mb-6">
           {brandName} Products 

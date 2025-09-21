@@ -1,7 +1,6 @@
 "use client"
 
 import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
 import { useAuth } from "@/contexts/auth-context"
 import { useWishlist } from "@/contexts/wishlist-context"
 import { ProductCard } from "@/components/product-card"
@@ -9,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Heart, Loader2 } from "lucide-react"
 import Link from "next/link"
+import { Footer } from "@/components/footer"
 
 export default function WishlistPage() {
   const { user, loading: authLoading } = useAuth()

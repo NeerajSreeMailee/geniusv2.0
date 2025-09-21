@@ -1,7 +1,6 @@
 "use client"
 
 import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
 import { Breadcrumb } from "@/components/breadcrumb"
 import { ProductComparisonTable } from "@/components/product-comparison-table"
 import { useComparison } from "@/contexts/comparison-context"
@@ -11,6 +10,7 @@ import { doc, getDoc } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 import type { Product } from "@/types"
 import Link from "next/link"
+import { Footer } from "@/components/footer"
 
 export default function ComparePage() {
   const { comparisonProductIds, clearComparison, setComparisonProducts, comparisonProducts } = useComparison()

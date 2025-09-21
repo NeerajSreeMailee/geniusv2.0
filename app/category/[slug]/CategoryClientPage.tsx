@@ -14,6 +14,7 @@ import { Card } from "@/components/ui/card"
 import { useMemo, useState, useEffect } from "react"
 import { collection, query, where, getDocs, orderBy } from "firebase/firestore"
 import { db } from "@/lib/firebase"
+import { BackgroundPatterns } from "@/components/background-patterns"
 
 interface CategoryPageProps {
   params: {
@@ -29,16 +30,15 @@ export default function CategoryClientPage({ params }: CategoryPageProps) {
   const [filters, setFilters] = useState({
     category: categoryName, // Pre-set category filter
     brand: "",
-    minPrice: 0,
-    maxPrice: 100000,
-    minRating: 0,
+    priceRange: [0, 100000],
+    rating: 0,
     inStock: false,
     specifications: {} as Record<string, string[]>,
   })
   const [sortBy, setSortBy] = useState("relevance")
   const [searchQuery, setSearchQuery] = useState("")
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false)
-  const [viewMode, setViewMode] = useState("grid")
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -88,8 +88,8 @@ export default function CategoryClientPage({ params }: CategoryPageProps) {
         product.description.toLowerCase().includes(searchQuery.toLowerCase())
 
       const matchesBrand = filters.brand ? product.brand === filters.brand : true
-      const matchesPrice = product.price >= filters.minPrice && product.price <= filters.maxPrice
-      const matchesRating = product.rating >= filters.minRating
+      const matchesPrice = product.price >= filters.priceRange[0] && product.price <= filters.priceRange[1]
+      const matchesRating = product.rating >= filters.rating
       const matchesStock = filters.inStock ? product.stock > 0 : true
 
       const matchesSpecs = Object.keys(filters.specifications).every((specKey) => {
@@ -121,15 +121,16 @@ export default function CategoryClientPage({ params }: CategoryPageProps) {
   }, [allProducts, filters, sortBy, searchQuery])
 
   const breadcrumbs = [
-    { name: "Home", href: "/" },
-    { name: "Products", href: "/products" },
-    { name: categoryName, href: `/category/${categorySlug}` },
+    { label: "Home", href: "/" },
+    { label: "Products", href: "/products" },
+    { label: categoryName, href: `/category/${categorySlug}` },
   ]
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-gradient-to-br from-orange-50 via-white to-yellow-50 shadow-inner relative overflow-hidden pt-16">
+      <BackgroundPatterns />
       <Header />
-      <main className="flex-1 container mx-auto px-4 py-8">
+      <main className="flex-1 container mx-auto px-4 py-8 relative z-10">
         <Breadcrumb items={breadcrumbs} />
         <h1 className="text-3xl font-bold mb-6">{categoryName}</h1>
 
@@ -137,20 +138,11 @@ export default function CategoryClientPage({ params }: CategoryPageProps) {
           <div className="hidden lg:block lg:w-1/4">
             <ProductFilters
               filters={filters}
-              setFilters={setFilters}
+              onFiltersChange={setFilters}
+              categories={[]}
               availableSpecifications={availableSpecifications}
-              onClearAll={() => {
-                setFilters({
-                  category: categoryName, // Keep category filter
-                  brand: "",
-                  minPrice: 0,
-                  maxPrice: 100000,
-                  minRating: 0,
-                  inStock: false,
-                  specifications: {},
-                })
-                setSearchQuery("")
-              }}
+              searchQuery={searchQuery}
+              onSearchQueryChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
 
@@ -238,20 +230,11 @@ export default function CategoryClientPage({ params }: CategoryPageProps) {
             <div className="flex-1 overflow-y-auto p-4">
               <ProductFilters
                 filters={filters}
-                setFilters={setFilters}
+                onFiltersChange={setFilters}
+                categories={[]}
                 availableSpecifications={availableSpecifications}
-                onClearAll={() => {
-                  setFilters({
-                    category: categoryName,
-                    brand: "",
-                    minPrice: 0,
-                    maxPrice: 100000,
-                    minRating: 0,
-                    inStock: false,
-                    specifications: {},
-                  })
-                  setSearchQuery("")
-                }}
+                searchQuery={searchQuery}
+                onSearchQueryChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
             <div className="p-4 border-t">

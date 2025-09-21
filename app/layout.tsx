@@ -7,6 +7,7 @@ import { CartProvider } from "@/contexts/cart-context"
 import { WishlistProvider } from "@/contexts/wishlist-context"
 import { ComparisonProvider } from "@/contexts/comparison-context"
 import { Toaster } from "@/components/ui/toaster"
+import { BackgroundPatterns } from "@/components/background-patterns"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -75,6 +76,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
+        <BackgroundPatterns />
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>

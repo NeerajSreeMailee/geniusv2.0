@@ -1,5 +1,4 @@
 import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
 import { getBlogPostBySlug } from "@/actions/blog"
 import { notFound } from "next/navigation"
 import Image from "next/image"

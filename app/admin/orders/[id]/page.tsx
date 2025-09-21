@@ -8,7 +8,6 @@ import { doc, getDoc, onSnapshot, updateDoc } from "firebase/firestore" // Impor
 import { db } from "@/lib/firebase"
 import type { Order, OrderItem, Product } from "@/types"
 import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"

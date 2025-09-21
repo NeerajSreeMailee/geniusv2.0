@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react"
 import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,6 +13,7 @@ import Link from "next/link"
 import { toast } from "sonner"
 import { useCart } from "@/contexts/cart-context"
 import type { Product } from "@/types"
+import { Footer } from "@/components/footer"
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem, getTotalItems, getTotalPrice, appliedCoupon, applyCoupon, removeCoupon } = useCart()
@@ -263,18 +263,24 @@ export default function CartPage() {
                               onClick={() =>
                                 handleUpdateQuantity(item.productId, item.quantity - 1)
                               }
-                              disabled={product.stock === 0}
+                              disabled={item.quantity <= 1}
                             >
                               <Minus className="h-4 w-4" />
                             </Button>
-                            <span className="w-12 text-center font-medium">{item.quantity}</span>
+                            <input
+                              type="number"
+                              value={item.quantity}
+                              onChange={(e) => handleUpdateQuantity(item.productId, parseInt(e.target.value) || 1)}
+                              className="w-16 text-center border rounded py-1"
+                              min="1"
+                            />
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() =>
                                 handleUpdateQuantity(item.productId, item.quantity + 1)
                               }
-                              disabled={item.quantity >= product.stock}
+                              // Removed the stock limit check to allow unlimited quantities
                             >
                               <Plus className="h-4 w-4" />
                             </Button>

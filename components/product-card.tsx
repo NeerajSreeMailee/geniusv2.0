@@ -104,7 +104,7 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
 
   if (viewMode === "list") {
     return (
-      <Card className="hover:shadow-lg transition-shadow duration-300">
+      <Card className="hover:shadow-lg transition-shadow duration-300 glass-card floating-card">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
             <div className="relative w-full sm:w-32 h-48 sm:h-32 flex-shrink-0">
@@ -140,7 +140,7 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
               </div>
 
               <div className="flex flex-wrap gap-2 mt-4">
-                <Button onClick={handleAddToCart} size="sm">
+                <Button onClick={handleAddToCart} size="sm" className="floating-card">
                   <ShoppingCart className="h-4 w-4 mr-2" />
                   Add to Cart
                 </Button>
@@ -150,8 +150,8 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
                   onClick={handleToggleWishlist}
                   className={
                     isInWishlist(product.id)
-                      ? "bg-red-50 text-red-600 border-red-200"
-                      : ""
+                      ? "bg-red-50 text-red-600 border-red-200 floating-card"
+                      : "floating-card"
                   }
                 >
                   <Heart className="h-4 w-4" />
@@ -164,14 +164,14 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
                   disabled={isInComparison(product.id)}
                   className={
                     isInComparison(product.id)
-                      ? "bg-gray-100 text-gray-700 border-gray-200"
-                      : ""
+                      ? "bg-gray-100 text-gray-700 border-gray-200 floating-card"
+                      : "floating-card"
                   }
                 >
                   <GitCompare className="h-4 w-4" />
                   <span className="sr-only">Add to Compare</span>
                 </Button>
-                <Button variant="outline" size="sm" asChild>
+                <Button variant="outline" size="sm" asChild className="floating-card">
                   <Link href={productUrl}>
                     <Eye className="h-4 w-4 mr-2" />
                     View Details
@@ -187,8 +187,19 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
 
   // ✅ Grid view
   return (
-    <Card className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
-      <CardContent className="p-4">
+    <Card className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 glass-card floating-card relative overflow-hidden">
+      {/* Decorative element for grid view */}
+      <div className="absolute -top-10 -right-10 w-24 h-24 bg-gradient-to-br from-orange-100 to-amber-100 rounded-full opacity-20"></div>
+      <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-gradient-to-br from-yellow-100 to-orange-100 rounded-full opacity-15"></div>
+      
+      {/* Additional textures and shapes */}
+      <div className="absolute top-0 left-0 w-full h-full opacity-5">
+        <div className="diamond-bg w-full h-full"></div>
+      </div>
+      <div className="absolute top-4 right-4 w-8 h-8 border-2 border-amber-200 opacity-20 transform rotate-45"></div>
+      <div className="absolute bottom-4 left-4 w-6 h-6 rounded-full bg-gradient-to-r from-yellow-200 to-orange-200 opacity-25"></div>
+      
+      <CardContent className="p-4 relative z-10">
         <div className="relative mb-4">
           <Image
             src={productImage}
@@ -213,7 +224,7 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
               variant="secondary"
               className={`h-8 w-8 p-0 rounded-full ${
                 isInWishlist(product.id) ? "bg-red-50 text-red-600" : ""
-              }`}
+              } floating-card`}
               onClick={handleToggleWishlist}
               aria-label="Add to wishlist"
             >
@@ -222,7 +233,7 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
             <Button
               size="sm"
               onClick={handleAddToCart}
-              className="h-8 w-8 p-0 rounded-full"
+              className="h-8 w-8 p-0 rounded-full floating-card"
               aria-label="Add to cart"
             >
               <ShoppingCart className="h-4 w-4" />
@@ -232,7 +243,7 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
               variant="secondary"
               className={`h-8 w-8 p-0 rounded-full ${
                 isInComparison(product.id) ? "bg-gray-100 text-gray-700" : ""
-              }`}
+              } floating-card`}
               onClick={handleAddToCompare}
               disabled={isInComparison(product.id)}
               aria-label="Add to comparison"
@@ -242,7 +253,7 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
             <Button
               size="sm"
               variant="secondary"
-              className="h-8 w-8 p-0 rounded-full"
+              className="h-8 w-8 p-0 rounded-full floating-card"
               asChild
               aria-label="View details"
             >
@@ -273,7 +284,7 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
             </div>
           </div>
 
-          <Button size="sm" className="w-full text-xs" onClick={handleAddToCart}>
+          <Button size="sm" className="w-full text-xs floating-card" onClick={handleAddToCart}>
             Add to Cart
           </Button>
         </div>

@@ -1,11 +1,11 @@
 "use client"
 import { useEffect, useState } from "react"
 import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import Link from "next/link"
 import { getAllMobileCollectionItems, getMobileCollectionByBrand } from "@/lib/firebase-collections"
+import { Footer } from "@/components/footer"
 
 export default function MobileTestPage() {
   const [allMobiles, setAllMobiles] = useState<any[]>([])

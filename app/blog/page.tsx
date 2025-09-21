@@ -18,8 +18,8 @@ export default async function BlogPage() {
   const publishedPosts = blogPosts.filter((post) => post.isPublished)
 
   const breadcrumbs = [
-    { name: "Home", href: "/" },
-    { name: "Blog", href: "/blog" },
+    { label: "Home", href: "/" },
+    { label: "Blog", href: "/blog" },
   ]
 
   return (
@@ -36,10 +36,10 @@ export default async function BlogPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {publishedPosts.map((post) => (
               <Card key={post.id} className="flex flex-col overflow-hidden">
-                {post.imageUrl && (
+                {post.featuredImage && (
                   <div className="relative w-full h-48">
                     <Image
-                      src={post.imageUrl || "/placeholder.svg"}
+                      src={post.featuredImage || "/placeholder.svg"}
                       alt={post.title}
                       layout="fill"
                       objectFit="cover"
@@ -54,7 +54,7 @@ export default async function BlogPage() {
                     </Link>
                   </CardTitle>
                   <CardDescription className="text-sm text-gray-500">
-                    By {post.authorName} on {post.publishedAt ? format(new Date(post.publishedAt), "PPP") : "N/A"}
+                    By {post.author} on {post.publishedAt ? format(new Date(post.publishedAt), "PPP") : "N/A"}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex-1">

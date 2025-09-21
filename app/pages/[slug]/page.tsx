@@ -3,8 +3,8 @@ import { db } from "@/lib/firebase"
 import type { StaticPage } from "@/types"
 import { notFound } from "next/navigation"
 import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
 import { Breadcrumb } from "@/components/breadcrumb"
+import { Footer } from "@/components/footer"
 
 interface StaticPageProps {
   params: {

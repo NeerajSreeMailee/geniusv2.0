@@ -29,16 +29,10 @@ interface ProductFiltersProps {
 const brands = [
   "Apple",
   "Samsung",
-  "OnePlus",
-  "Xiaomi",
-  "Realme",
-  "Oppo",
+  "Mi",
+  "OPPO",
   "Vivo",
-  "Nothing",
-  "Google",
-  "Sony",
-  "JBL",
-  "Boat",
+  "Infinix",
 ]
 
 export function ProductFilters({
@@ -67,17 +61,11 @@ export function ProductFilters({
   
   const brands = allBrands.length > 0 ? allBrands : [
     "Apple",
-    "Samsung",
-    "OnePlus",
-    "Xiaomi",
-    "Realme",
-    "Oppo",
-    "Vivo",
-    "Nothing",
-    "Google",
-    "Sony",
-    "JBL",
-    "Boat",
+  "Samsung",
+  "Mi",
+  "OPPO",
+  "Vivo",
+  "Infinix",
   ];
 
   const handleSpecificationChange = (specKey: string, specValue: string, checked: boolean) => {
@@ -111,35 +99,55 @@ export function ProductFilters({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6 relative">
+      {/* Decorative elements */}
+      <div className="absolute -top-4 -right-4 w-24 h-24 bg-gradient-to-br from-orange-100 to-amber-100 rounded-full opacity-20 blur-xl"></div>
+      <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-gradient-to-br from-yellow-100 to-orange-100 rounded-full opacity-15 blur-xl"></div>
+      
+      {/* Additional textures */}
+      <div className="absolute inset-0 opacity-3">
+        <div className="crosshatch-bg w-full h-full"></div>
+      </div>
+      <div className="absolute inset-0 opacity-5">
+        <div className="dotted-grid-bg w-full h-full"></div>
+      </div>
+      
+      <div className="flex items-center justify-between relative z-10">
         <h3 className="text-lg font-semibold">Filters</h3>
-        <Button variant="ghost" size="sm" onClick={clearAllFilters}>
+        <Button variant="ghost" size="sm" onClick={clearAllFilters} className="floating-card">
           Clear All
         </Button>
       </div>
 
-      {/* Search Input */}
-      <div>
-        <h4 className="font-medium mb-3">Search</h4>
-        <div className="relative">
+      {/* Search Input with Glass Morphism */}
+      <div className="glass-card p-4 rounded-lg relative overflow-hidden">
+        {/* Decorative element */}
+        <div className="absolute -top-8 -right-8 w-16 h-16 bg-gradient-to-br from-amber-200 to-orange-200 rounded-full opacity-20"></div>
+        {/* Additional shape */}
+        <div className="absolute top-2 left-2 w-6 h-6 border-2 border-amber-300 opacity-20 transform rotate-45"></div>
+        <h4 className="font-medium mb-3 relative z-10">Search</h4>
+        <div className="relative z-10">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
           <Input
             type="text"
             placeholder="Search products..."
             value={searchQuery}
             onChange={onSearchQueryChange}
-            className="pl-9 pr-3 py-2 rounded-md border border-gray-300 focus:ring-blue-500 focus:border-blue-500 w-full"
+            className="pl-9 pr-3 py-2 rounded-md border border-gray-300 focus:ring-blue-500 focus:border-blue-500 w-full glass-card"
           />
         </div>
       </div>
 
       <Separator />
 
-      {/* Price Range */}
-      <div>
-        <h4 className="font-medium mb-3">Price Range</h4>
-        <div className="px-2">
+      {/* Price Range with Gradient Border */}
+      <div className="n">
+        {/* Decorative element */}
+        <div className="absolute -bottom-6 -left-6 w-16 h-16 bg-gradient-to-br from-yellow-200 to-amber-200 rounded-full opacity-20"></div>
+        {/* Additional shape */}
+        <div className="absolute top-2 right-2 w-8 h-8 rounded-full bg-gradient-to-r from-orange-200 to-amber-200 opacity-25"></div>
+        <h4 className="font-medium mb-3 relative z-10">Price Range</h4>
+        <div className="px-2 relative z-10">
           <Slider
             value={filters.priceRange}
             onValueChange={(value) => handleFilterChange("priceRange", value)}
@@ -155,33 +163,14 @@ export function ProductFilters({
         </div>
       </div>
 
-      <Separator />
-
-      {/* Categories */}
-      <div>
-        <h4 className="font-medium mb-3">Categories</h4>
-        <div className="space-y-2">
-          {categories.map((category) => (
-            <div key={category.id} className="flex items-center space-x-2">
-              <Checkbox
-                id={category.id}
-                checked={filters.category === category.id}
-                onCheckedChange={(checked) => handleFilterChange("category", checked ? category.id : "")}
-              />
-              <Label htmlFor={category.id} className="text-sm">
-                {category.name} ({category.productCount})
-              </Label>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <Separator />
-
-      {/* Brands */}
-      <div>
-        <h4 className="font-medium mb-3">Brands</h4>
-        <div className="space-y-2 max-h-48 overflow-y-auto">
+      {/* Brands with Floating Card Effect */}
+      <div className="floating-card p-4 rounded-lg relative overflow-hidden">
+        {/* Decorative element */}
+        <div className="absolute -bottom-4 -left-4 w-12 h-12 bg-gradient-to-br from-yellow-200 to-orange-200 rounded-full opacity-20"></div>
+        {/* Additional shape */}
+        <div className="absolute top-2 left-2 w-6 h-6 border-2 border-yellow-300 opacity-20 transform rotate-12"></div>
+        <h4 className="font-medium mb-3 relative z-10">Brands</h4>
+        <div className="space-y-2 max-h-48 overflow-y-auto relative z-10">
           {brands.map((brand) => (
             <div key={brand} className="flex items-center space-x-2">
               <Checkbox
@@ -197,60 +186,18 @@ export function ProductFilters({
         </div>
       </div>
 
-      <Separator />
-
-      {/* Rating */}
-      <div>
-        <h4 className="font-medium mb-3">Customer Rating</h4>
-        <div className="space-y-2">
-          {[4, 3, 2, 1].map((rating) => (
-            <div key={rating} className="flex items-center space-x-2">
-              <Checkbox
-                id={`rating-${rating}`}
-                checked={filters.rating === rating}
-                onCheckedChange={(checked) => handleFilterChange("rating", checked ? rating : 0)}
-              />
-              <Label htmlFor={`rating-${rating}`} className="flex items-center space-x-1 text-sm">
-                <div className="flex">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`h-3 w-3 ${i < rating ? "text-yellow-400 fill-current" : "text-gray-300"}`}
-                    />
-                  ))}
-                </div>
-                <span>& above</span>
-              </Label>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <Separator />
-
-      {/* Availability */}
-      <div>
-        <h4 className="font-medium mb-3">Availability</h4>
-        <div className="space-y-2">
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="in-stock"
-              checked={filters.inStock}
-              onCheckedChange={(checked) => handleFilterChange("inStock", checked)}
-            />
-            <Label htmlFor="in-stock" className="text-sm">
-              In Stock Only
-            </Label>
-          </div>
-        </div>
-      </div>
-
-      {/* Dynamic Specifications */}
+      {/* Dynamic Specifications with Gradient Border */}
       {Object.keys(availableSpecifications).map((specKey) => (
-        <div key={specKey}>
+        <div key={specKey} className="gradient-border p-4 rounded-lg relative overflow-hidden">
+          {/* Decorative element */}
+          <div className="absolute -top-4 -left-4 w-12 h-12 bg-gradient-to-br from-yellow-200 to-amber-200 rounded-full opacity-20"></div>
+          {/* Additional texture */}
+          <div className="absolute inset-0 opacity-3">
+            <div className="zigzag-bg w-full h-full"></div>
+          </div>
           <Separator />
-          <h4 className="font-medium mb-3 capitalize">{specKey}</h4>
-          <div className="space-y-2 max-h-48 overflow-y-auto">
+          <h4 className="font-medium mb-3 capitalize relative z-10">{specKey}</h4>
+          <div className="space-y-2 max-h-48 overflow-y-auto relative z-10">
             {availableSpecifications[specKey].map((specValue) => (
               <div key={specValue} className="flex items-center space-x-2">
                 <Checkbox

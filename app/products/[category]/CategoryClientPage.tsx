@@ -11,6 +11,7 @@ import { Search, Filter } from "lucide-react"
 import { useMobileCollectionByCategory, useAllMobileCollectionItems } from "@/lib/firebase-hooks"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import { BackgroundPatterns } from "@/components/background-patterns"
 
 interface CategoryClientPageProps {
   params: {
@@ -91,14 +92,15 @@ export default function CategoryClientPage({ params }: CategoryClientPageProps) 
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="mb-8">
+      <div className="container mx-auto px-4 py-8 relative overflow-hidden">
+        <BackgroundPatterns variant="minimal" />
+        <div className="mb-8 relative z-10">
           <Skeleton className="h-8 w-64 mb-4" />
           <Skeleton className="h-4 w-96" />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 relative z-10">
           {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="h-80 w-full" />
+            <Skeleton key={i} className="h-80 w-full glass-card" />
           ))}
         </div>
       </div>
@@ -107,8 +109,9 @@ export default function CategoryClientPage({ params }: CategoryClientPageProps) 
 
   if (error) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center">
+      <div className="container mx-auto px-4 py-8 relative overflow-hidden">
+        <BackgroundPatterns variant="minimal" />
+        <div className="text-center relative z-10">
           <h1 className="text-2xl font-bold text-red-600 mb-4">Error</h1>
           <p className="text-gray-600">{error}</p>
         </div>
@@ -119,8 +122,9 @@ export default function CategoryClientPage({ params }: CategoryClientPageProps) 
   return (
     <>
     <Header />
-    <div className="container mx-auto px-4 py-8 pt-32">
-      <div className="mb-8">
+    <div className="container mx-auto px-4 py-8 pt-32 relative overflow-hidden">
+      <BackgroundPatterns />
+      <div className="mb-8 relative z-10 glass-card p-6 rounded-xl">
         <Breadcrumb items={breadcrumbItems} />
         <h1 className="text-3xl font-bold text-gray-900 mb-2">{categoryName} Products</h1>
         <p className="text-gray-600">
@@ -128,8 +132,8 @@ export default function CategoryClientPage({ params }: CategoryClientPageProps) 
         </p>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="mb-6 flex flex-col sm:flex-row gap-4 items-center justify-between">
+      {/* Filter and Search Bar with Gradient Border */}
+      <div className="mb-6 flex flex-col sm:flex-row gap-4 items-center justify-between gradient-border rounded-xl p-4 bg-white relative z-10">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
           <Input
@@ -137,7 +141,7 @@ export default function CategoryClientPage({ params }: CategoryClientPageProps) 
             placeholder="Search products..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10"
+            className="pl-10 glass-card"
           />
         </div>
         
@@ -147,7 +151,7 @@ export default function CategoryClientPage({ params }: CategoryClientPageProps) 
             <span className="text-sm text-gray-600">Sort by:</span>
           </div>
           <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-40 glass-card">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -160,51 +164,54 @@ export default function CategoryClientPage({ params }: CategoryClientPageProps) 
         </div>
       </div>
 
-      {/* Products Grid */}
+      {/* Products Grid with Floating Card Effect */}
       {filteredProducts.length === 0 ? (
-        <div className="text-center py-12">
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">
-            {searchQuery ? "No products found" : "No products available"}
-          </h3>
-          <p className="text-gray-600">
-            {searchQuery 
-              ? `No products match your search "${searchQuery}" in the ${categoryName.toLowerCase()} category.`
-              : `No products available in the ${categoryName.toLowerCase()} category at the moment.`
-            }
-          </p>
-          {searchQuery && (
-            <Button variant="outline" onClick={() => setSearchQuery("")} className="mt-4">
-              Clear Search
-            </Button>
-          )}
+        <div className="text-center py-12 relative z-10">
+          <div className="neon-glow-card rounded-xl p-8 max-w-md mx-auto">
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              {searchQuery ? "No products found" : "No products available"}
+            </h3>
+            <p className="text-gray-600">
+              {searchQuery 
+                ? `No products match your search "${searchQuery}" in the ${categoryName.toLowerCase()} category.`
+                : `No products available in the ${categoryName.toLowerCase()} category at the moment.`
+              }
+            </p>
+            {searchQuery && (
+              <Button variant="outline" onClick={() => setSearchQuery("")} className="mt-4 floating-card">
+                Clear Search
+              </Button>
+            )}
+          </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 relative z-10">
           {filteredProducts.map((product) => (
-            <ProductCard 
-              key={product.id} 
-              product={{
-                id: product.id,
-                // Use document ID as the product name since there's no title field
-                name: product.id || 'Unknown Product',
-                price: product.price || product.Price || 0,
-                originalPrice: product.originalPrice || product.OriginalPrice,
-                images: product.images || product.Images || [product.image || product.Image],
-                rating: product.rating || product.Rating || 4.5,
-                reviewCount: product.reviews || product.Reviews || 0,
-                category: product.category || product.Category || '',
-                brand: product.brand || product.Brand || '',
-                sku: product.sku || product.SKU || product.id,
-                stock: product.stock || product.Stock || 1,
-                isActive: product.isActive !== false,
-                isFeatured: product.featured || product.Featured || false,
-                description: product.description || product.Description || "",
-                features: product.features || product.Features || [],
-                specifications: product.specifications || product.Specifications || {},
-                createdAt: product.createdAt || new Date(),
-                updatedAt: product.updatedAt || new Date()
-              }}
-            />
+            <div key={product.id} className="floating-card">
+              <ProductCard 
+                product={{
+                  id: product.id,
+                  // Use document ID as the product name since there's no title field
+                  name: product.id || 'Unknown Product',
+                  price: product.price || product.Price || 0,
+                  originalPrice: product.originalPrice || product.OriginalPrice,
+                  images: product.images || product.Images || [product.image || product.Image],
+                  rating: product.rating || product.Rating || 4.5,
+                  reviewCount: product.reviews || product.Reviews || 0,
+                  category: product.category || product.Category || '',
+                  brand: product.brand || product.Brand || '',
+                  sku: product.sku || product.SKU || product.id,
+                  stock: product.stock || product.Stock || 1,
+                  isActive: product.isActive !== false,
+                  isFeatured: product.featured || product.Featured || false,
+                  description: product.description || product.Description || "",
+                  features: product.features || product.Features || [],
+                  specifications: product.specifications || product.Specifications || {},
+                  createdAt: product.createdAt || new Date(),
+                  updatedAt: product.updatedAt || new Date()
+                }}
+              />
+            </div>
           ))}
         </div>
       )}
