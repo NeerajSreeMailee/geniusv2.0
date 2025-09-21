@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useCart } from '@/contexts/cart-context';
 import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
 import { Button } from '@/components/ui/button';
 
 export default function TestUnlimitedCartPage() {

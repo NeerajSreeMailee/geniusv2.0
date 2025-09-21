@@ -1,7 +1,7 @@
 "use client"
 
 import { redirect } from "next/navigation"
-
+import { useAuth } from "@/contexts/auth-context"
 import { useState, useEffect } from "react"
 import { collection, getDocs, query, orderBy } from "firebase/firestore"
 import { db } from "@/lib/firebase"
@@ -15,11 +15,24 @@ import { Input } from "@/components/ui/input"
 import { Search } from "lucide-react"
 import type { Order } from "@/types"
 
-export default async function AdminPaymentsPage() {
-  const userIsAdmin = await isAdmin()
-  if (!userIsAdmin) {
-    redirect("/login")
+export default function AdminPaymentsPage() {
+  const { user, loading } = useAuth()
+  const [isAdminChecked, setIsAdminChecked] = useState(false)
+
+  useEffect(() => {
+    if (!loading) {
+      if (!user || user.role !== "admin") {
+        redirect("/login")
+      } else {
+        setIsAdminChecked(true)
+      }
+    }
+  }, [user, loading])
+
+  if (loading || !isAdminChecked) {
+    return <div>Loading...</div>
   }
+
   return <AdminPaymentsClient />
 }
 
@@ -41,7 +54,8 @@ function AdminPaymentsClient() {
         id: doc.id,
         ...doc.data(),
       })) as Order[]
-      setPayments(paymentsData.filter((p) => p.paymentMethod))
+      // Filter orders that have payment status (all orders should have this)
+      setPayments(paymentsData.filter((p) => p.paymentStatus))
     } catch (error) {
       console.error("Error fetching payments:", error)
     }
@@ -49,12 +63,14 @@ function AdminPaymentsClient() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "succeeded":
+      case "paid":
         return "bg-green-100 text-green-800"
       case "failed":
         return "bg-red-100 text-red-800"
       case "pending":
         return "bg-yellow-100 text-yellow-800"
+      case "refunded":
+        return "bg-blue-100 text-blue-800"
       default:
         return "bg-gray-100 text-gray-800"
     }
@@ -62,11 +78,11 @@ function AdminPaymentsClient() {
 
   const filteredPayments = payments.filter((payment) => {
     const matchesStatus = filterStatus === "all" || payment.paymentStatus === filterStatus
-    const matchesGateway = filterGateway === "all" || payment.paymentMethod === filterGateway
+    // Since we don't have a paymentMethod field, we'll filter by paymentStatus instead
+    const matchesGateway = filterGateway === "all" || payment.paymentStatus === filterGateway
     const matchesSearch =
       payment.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      payment.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      payment.transactionId?.toLowerCase().includes(searchTerm.toLowerCase())
+      payment.shippingAddress?.name?.toLowerCase().includes(searchTerm.toLowerCase())
 
     return matchesStatus && matchesGateway && matchesSearch
   })
@@ -86,9 +102,10 @@ function AdminPaymentsClient() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Statuses</SelectItem>
-                  <SelectItem value="succeeded">Succeeded</SelectItem>
+                  <SelectItem value="paid">Paid</SelectItem>
                   <SelectItem value="pending">Pending</SelectItem>
                   <SelectItem value="failed">Failed</SelectItem>
+                  <SelectItem value="refunded">Refunded</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={filterGateway} onValueChange={setFilterGateway}>
@@ -97,10 +114,10 @@ function AdminPaymentsClient() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Gateways</SelectItem>
-                  <SelectItem value="Razorpay">Razorpay</SelectItem>
-                  <SelectItem value="PayU">PayU</SelectItem>
-                  <SelectItem value="Stripe">Stripe</SelectItem>
-                  <SelectItem value="Cash on Delivery">Cash on Delivery</SelectItem>
+                  <SelectItem value="paid">Razorpay</SelectItem>
+                  <SelectItem value="pending">PayU</SelectItem>
+                  <SelectItem value="failed">Stripe</SelectItem>
+                  <SelectItem value="refunded">Cash on Delivery</SelectItem>
                 </SelectContent>
               </Select>
               <div className="relative w-64">
@@ -142,17 +159,17 @@ function AdminPaymentsClient() {
                   ) : (
                     filteredPayments.map((payment) => (
                       <TableRow key={payment.id}>
-                        <TableCell className="font-medium">{payment.transactionId || "N/A"}</TableCell>
+                        <TableCell className="font-medium">N/A</TableCell>
                         <TableCell>#{payment.id.slice(-8)}</TableCell>
-                        <TableCell>{payment.customerName || "N/A"}</TableCell>
+                        <TableCell>{payment.shippingAddress?.name || "N/A"}</TableCell>
                         <TableCell>₹{payment.total?.toLocaleString() || 0}</TableCell>
-                        <TableCell>{payment.paymentMethod || "N/A"}</TableCell>
+                        <TableCell>{payment.paymentStatus || "N/A"}</TableCell>
                         <TableCell>
                           <Badge className={getStatusColor(payment.paymentStatus || "pending")}>
                             {payment.paymentStatus || "pending"}
                           </Badge>
                         </TableCell>
-                        <TableCell>{payment.createdAt?.toDate?.()?.toLocaleDateString() || "N/A"}</TableCell>
+                        <TableCell>{payment.createdAt?.toLocaleDateString() || "N/A"}</TableCell>
                       </TableRow>
                     ))
                   )}

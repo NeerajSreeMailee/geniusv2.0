@@ -6,9 +6,10 @@ import { useWishlist } from "@/contexts/wishlist-context"
 import { useCart } from "@/contexts/cart-context"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Trash2, ShoppingCart,Heart } from "lucide-react"
+import { Trash2, ShoppingCart, Heart } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Header } from "@/components/header"
+import { Footer } from "@/components/footer"
 
 export default function WishlistPage() {
   const { items: wishlistItems, removeItem } = useWishlist()

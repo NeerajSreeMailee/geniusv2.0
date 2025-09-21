@@ -1,9 +1,8 @@
 "use client"
 
 import { redirect } from "next/navigation"
-
-import { Label } from "@/components/ui/label"
-import { useState, useEffect } from "react"
+import { useAuth } from "@/contexts/auth-context"
+import { useEffect, useState } from "react"
 import { collection, getDocs, query, orderBy, doc, updateDoc } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 import { AdminSidebar } from "@/components/admin/admin-sidebar"
@@ -21,13 +20,27 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
 import type { Order } from "@/types"
 
-export default async function AdminOrdersPage() {
-  const userIsAdmin = await isAdmin()
-  if (!userIsAdmin) {
-    redirect("/login")
+export default function AdminOrdersPage() {
+  const { user, loading } = useAuth()
+  const [isAdminChecked, setIsAdminChecked] = useState(false)
+
+  useEffect(() => {
+    if (!loading) {
+      if (!user || user.role !== "admin") {
+        redirect("/login")
+      } else {
+        setIsAdminChecked(true)
+      }
+    }
+  }, [user, loading])
+
+  if (loading || !isAdminChecked) {
+    return <div>Loading...</div>
   }
+
   return <AdminOrdersClient />
 }
 
@@ -61,7 +74,7 @@ function AdminOrdersClient() {
         return "bg-green-100 text-green-800"
       case "shipped":
         return "bg-blue-100 text-blue-800"
-      case "confirmed":
+      case "processing":
         return "bg-yellow-100 text-yellow-800"
       case "pending":
         return "bg-gray-100 text-gray-800"
@@ -72,7 +85,7 @@ function AdminOrdersClient() {
     }
   }
 
-  const handleStatusChange = async (orderId: string, newStatus: string) => {
+  const handleStatusChange = async (orderId: string, newStatus: Order["status"]) => {
     try {
       const orderRef = doc(db, "orders", orderId)
       await updateDoc(orderRef, { status: newStatus })
@@ -110,7 +123,7 @@ function AdminOrdersClient() {
               <SelectContent>
                 <SelectItem value="all">All Statuses</SelectItem>
                 <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="confirmed">Confirmed</SelectItem>
+                <SelectItem value="processing">Processing</SelectItem>
                 <SelectItem value="shipped">Shipped</SelectItem>
                 <SelectItem value="delivered">Delivered</SelectItem>
                 <SelectItem value="cancelled">Cancelled</SelectItem>
@@ -145,12 +158,12 @@ function AdminOrdersClient() {
                     filteredOrders.map((order) => (
                       <TableRow key={order.id}>
                         <TableCell className="font-medium">#{order.id.slice(-8)}</TableCell>
-                        <TableCell>{order.customerName || "N/A"}</TableCell>
+                        <TableCell>{order.shippingAddress?.name || "N/A"}</TableCell>
                         <TableCell>₹{order.total?.toLocaleString() || 0}</TableCell>
                         <TableCell>
                           <Badge className={getStatusColor(order.status)}>{order.status || "pending"}</Badge>
                         </TableCell>
-                        <TableCell>{order.createdAt?.toDate?.()?.toLocaleDateString() || "N/A"}</TableCell>
+                        <TableCell>{order.createdAt?.toLocaleDateString() || "N/A"}</TableCell>
                         <TableCell className="text-right">
                           <Button variant="outline" size="sm" onClick={() => openOrderDetails(order)}>
                             View Details
@@ -169,7 +182,7 @@ function AdminOrdersClient() {
               <DialogHeader>
                 <DialogTitle>Order Details #{selectedOrder?.id?.slice(-8)}</DialogTitle>
                 <DialogDescription>
-                  Customer: {selectedOrder?.customerName || "N/A"} | Email: {selectedOrder?.customerEmail || "N/A"}
+                  Customer: {selectedOrder?.shippingAddress?.name || "N/A"} | Email: {selectedOrder?.userId || "N/A"}
                 </DialogDescription>
               </DialogHeader>
               {selectedOrder && (
@@ -204,14 +217,12 @@ function AdminOrdersClient() {
                       <p>{selectedOrder.shippingAddress?.addressLine2}</p>
                       <p>
                         {selectedOrder.shippingAddress?.city}, {selectedOrder.shippingAddress?.state}{" "}
-                        {selectedOrder.shippingAddress?.zipCode}
+                        {selectedOrder.shippingAddress?.pincode}
                       </p>
-                      <p>{selectedOrder.shippingAddress?.country}</p>
                     </div>
                     <div>
                       <h3 className="font-semibold mb-2">Payment Details:</h3>
-                      <p>Method: {selectedOrder.paymentMethod}</p>
-                      <p>Transaction ID: {selectedOrder.transactionId || "N/A"}</p>
+                      <p>Status: {selectedOrder.paymentStatus}</p>
                       <p>Total: ₹{selectedOrder.total?.toLocaleString()}</p>
                     </div>
                   </div>
@@ -221,14 +232,14 @@ function AdminOrdersClient() {
                     </Label>
                     <Select
                       value={selectedOrder.status}
-                      onValueChange={(value) => handleStatusChange(selectedOrder.id, value)}
+                      onValueChange={(value) => handleStatusChange(selectedOrder.id, value as Order["status"])}
                     >
                       <SelectTrigger className="w-[180px]">
                         <SelectValue placeholder="Change Status" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="confirmed">Confirmed</SelectItem>
+                        <SelectItem value="processing">Processing</SelectItem>
                         <SelectItem value="shipped">Shipped</SelectItem>
                         <SelectItem value="delivered">Delivered</SelectItem>
                         <SelectItem value="cancelled">Cancelled</SelectItem>

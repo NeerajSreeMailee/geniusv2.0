@@ -3,6 +3,7 @@
 import type React from "react"
 
 import { redirect } from "next/navigation"
+import { useAuth } from "@/contexts/auth-context"
 
 import { useState, useEffect } from "react"
 import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from "firebase/firestore"
@@ -20,12 +21,32 @@ import type { Product } from "@/types"
 import { uploadImage, deleteImage } from "@/actions/image-upload" // Import image upload actions
 import Image from "next/image"
 import { useToast } from "@/hooks/use-toast"
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 
-export default async function AdminProductsPage() {
-  const userIsAdmin = await isAdmin()
-  if (!userIsAdmin) {
-    redirect("/login")
+export default function AdminProductsPage() {
+  const { user, loading } = useAuth()
+  const [isAdminChecked, setIsAdminChecked] = useState(false)
+
+  useEffect(() => {
+    if (!loading) {
+      if (!user || user.role !== "admin") {
+        redirect("/login")
+      } else {
+        setIsAdminChecked(true)
+      }
+    }
+  }, [user, loading])
+
+  if (loading || !isAdminChecked) {
+    return <div>Loading...</div>
   }
+
   return <AdminProductsClient />
 }
 
@@ -40,17 +61,16 @@ function AdminProductsClient() {
     price: 0,
     stock: 0,
     images: [] as string[],
-    videoUrl: "", // Added videoUrl
     category: "",
     brand: "",
     originalPrice: 0,
     specifications: {} as Record<string, string>,
-    options: {} as Record<string, string[]>, // Added options
+    features: [] as string[],
+    sku: "",
     rating: 0,
-    reviews: 0,
-    featured: false,
-    trending: false,
-    minStockThreshold: 10, // Added minStockThreshold with a default
+    reviewCount: 0,
+    isActive: true,
+    isFeatured: false,
   })
   const [isUploading, setIsUploading] = useState(false)
   const { toast } = useToast()
@@ -88,8 +108,7 @@ function AdminProductsClient() {
         stock: Number(form.stock),
         originalPrice: Number(form.originalPrice),
         rating: Number(form.rating),
-        reviews: Number(form.reviews),
-        minStockThreshold: Number(form.minStockThreshold),
+        reviewCount: Number(form.reviewCount),
         createdAt: new Date(),
         updatedAt: new Date(),
       })
@@ -120,8 +139,7 @@ function AdminProductsClient() {
         stock: Number(form.stock),
         originalPrice: Number(form.originalPrice),
         rating: Number(form.rating),
-        reviews: Number(form.reviews),
-        minStockThreshold: Number(form.minStockThreshold),
+        reviewCount: Number(form.reviewCount),
         updatedAt: new Date(),
       })
       setIsModalOpen(false)
@@ -173,17 +191,16 @@ function AdminProductsClient() {
       price: product.price,
       stock: product.stock,
       images: product.images || [],
-      videoUrl: product.videoUrl || "",
       category: product.category,
       brand: product.brand,
       originalPrice: product.originalPrice || 0,
       specifications: product.specifications || {},
-      options: product.options || {},
+      features: product.features || [],
+      sku: product.sku || "",
       rating: product.rating || 0,
-      reviews: product.reviews || 0,
-      featured: product.featured || false,
-      trending: product.trending || false,
-      minStockThreshold: product.minStockThreshold || 10,
+      reviewCount: product.reviewCount || 0,
+      isActive: product.isActive !== undefined ? product.isActive : true,
+      isFeatured: product.isFeatured || false,
     })
     setIsModalOpen(true)
   }
@@ -201,17 +218,16 @@ function AdminProductsClient() {
       price: 0,
       stock: 0,
       images: [],
-      videoUrl: "",
       category: "",
       brand: "",
       originalPrice: 0,
       specifications: {},
-      options: {},
+      features: [],
+      sku: "",
       rating: 0,
-      reviews: 0,
-      featured: false,
-      trending: false,
-      minStockThreshold: 10,
+      reviewCount: 0,
+      isActive: true,
+      isFeatured: false,
     })
   }
 
@@ -298,45 +314,26 @@ function AdminProductsClient() {
     })
   }
 
-  const handleOptionTypeChange = (oldType: string, newType: string) => {
+  const handleFeatureChange = (index: number, value: string) => {
     setForm((prevForm) => {
-      const newOptions = { ...prevForm.options }
-      if (oldType !== newType) {
-        newOptions[newType] = newOptions[oldType]
-        delete newOptions[oldType]
-      }
-      return { ...prevForm, options: newOptions }
+      const newFeatures = [...prevForm.features]
+      newFeatures[index] = value
+      return { ...prevForm, features: newFeatures }
     })
   }
 
-  const handleOptionValuesChange = (optionType: string, values: string) => {
+  const handleAddFeature = () => {
     setForm((prevForm) => ({
       ...prevForm,
-      options: {
-        ...prevForm.options,
-        [optionType]: values.split(",").map((v) => v.trim()),
-      },
+      features: [...prevForm.features, ""],
     }))
   }
 
-  const handleAddOptionType = () => {
-    setForm((prevForm) => ({
-      ...prevForm,
-      options: {
-        ...prevForm.options,
-        [`option${Object.keys(prevForm.options).length + 1}`]: [],
-      },
-    }))
-  }
-
-  const handleRemoveOptionType = (optionTypeToRemove: string) => {
+  const handleRemoveFeature = (index: number) => {
     setForm((prevForm) => {
-      const newOptions = { ...prevForm.options }
-      delete newOptions[optionTypeToRemove]
-      return {
-        ...prevForm,
-        options: newOptions,
-      }
+      const newFeatures = [...prevForm.features]
+      newFeatures.splice(index, 1)
+      return { ...prevForm, features: newFeatures }
     })
   }
 
@@ -440,6 +437,17 @@ function AdminProductsClient() {
                   />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="sku" className="text-right">
+                    SKU
+                  </Label>
+                  <Input
+                    id="sku"
+                    value={form.sku}
+                    onChange={(e) => setForm({ ...form, sku: e.target.value })}
+                    className="col-span-3"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="description" className="text-right">
                     Description
                   </Label>
@@ -487,18 +495,6 @@ function AdminProductsClient() {
                   />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="minStockThreshold" className="text-right">
-                    Min Stock Threshold
-                  </Label>
-                  <Input
-                    id="minStockThreshold"
-                    type="number"
-                    value={form.minStockThreshold}
-                    onChange={(e) => setForm({ ...form, minStockThreshold: Number.parseInt(e.target.value) || 0 })}
-                    className="col-span-3"
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="category" className="text-right">
                     Category
                   </Label>
@@ -535,28 +531,39 @@ function AdminProductsClient() {
                     className="col-span-3"
                   />
                 </div>
-               
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="featured" className="text-right">
-                    Featured
+                  <Label htmlFor="reviewCount" className="text-right">
+                    Review Count
+                  </Label>
+                  <Input
+                    id="reviewCount"
+                    type="number"
+                    value={form.reviewCount}
+                    onChange={(e) => setForm({ ...form, reviewCount: Number.parseInt(e.target.value) || 0 })}
+                    className="col-span-3"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="isActive" className="text-right">
+                    Active
                   </Label>
                   <input
-                    id="featured"
+                    id="isActive"
                     type="checkbox"
-                    checked={form.featured}
-                    onChange={(e) => setForm({ ...form, featured: e.target.checked })}
+                    checked={form.isActive}
+                    onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
                     className="col-span-3 h-4 w-4"
                   />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="trending" className="text-right">
-                    Trending
+                  <Label htmlFor="isFeatured" className="text-right">
+                    Featured
                   </Label>
                   <input
-                    id="trending"
+                    id="isFeatured"
                     type="checkbox"
-                    checked={form.trending}
-                    onChange={(e) => setForm({ ...form, trending: e.target.checked })}
+                    checked={form.isFeatured}
+                    onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
                     className="col-span-3 h-4 w-4"
                   />
                 </div>
@@ -601,20 +608,6 @@ function AdminProductsClient() {
                   </div>
                 </div>
 
-                {/* Video URL Section */}
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="videoUrl" className="text-right">
-                    Video URL
-                  </Label>
-                  <Input
-                    id="videoUrl"
-                    value={form.videoUrl}
-                    onChange={(e) => setForm({ ...form, videoUrl: e.target.value })}
-                    placeholder="e.g., https://www.youtube.com/watch?v=..."
-                    className="col-span-3"
-                  />
-                </div>
-
                 {/* Specifications Section */}
                 <div className="grid grid-cols-4 items-start gap-4">
                   <Label className="text-right pt-2">Specifications</Label>
@@ -654,33 +647,25 @@ function AdminProductsClient() {
                   </div>
                 </div>
 
-                {/* Options Section */}
+                {/* Features Section */}
                 <div className="grid grid-cols-4 items-start gap-4">
-                  <Label className="text-right pt-2">Options</Label>
+                  <Label className="text-right pt-2">Features</Label>
                   <div className="col-span-3 flex flex-col gap-2">
-                    {Object.entries(form.options).map(([optionType, optionValues]) => (
-                      <div key={optionType} className="flex flex-col gap-2 border p-3 rounded-md">
-                        <div className="flex gap-2 items-center">
-                          <Input
-                            placeholder="Option Type (e.g., color, size)"
-                            value={optionType}
-                            onChange={(e) => handleOptionTypeChange(optionType, e.target.value)}
-                            className="flex-1"
-                          />
-                          <Button variant="destructive" size="icon" onClick={() => handleRemoveOptionType(optionType)}>
-                            <Trash className="h-4 w-4" />
-                          </Button>
-                        </div>
+                    {form.features.map((feature, index) => (
+                      <div key={index} className="flex gap-2 items-center">
                         <Input
-                          placeholder="Values (comma-separated, e.g., Red, Blue, Green)"
-                          value={optionValues.join(", ")}
-                          onChange={(e) => handleOptionValuesChange(optionType, e.target.value)}
+                          placeholder="Feature"
+                          value={feature}
+                          onChange={(e) => handleFeatureChange(index, e.target.value)}
                           className="flex-1"
                         />
+                        <Button variant="destructive" size="icon" onClick={() => handleRemoveFeature(index)}>
+                          <Trash className="h-4 w-4" />
+                        </Button>
                       </div>
                     ))}
-                    <Button variant="outline" onClick={handleAddOptionType}>
-                      Add Option Type
+                    <Button variant="outline" onClick={handleAddFeature}>
+                      Add Feature
                     </Button>
                   </div>
                 </div>
