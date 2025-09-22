@@ -3,6 +3,14 @@ import { db } from "@/lib/firebase-admin"
 
 export async function POST(req: Request) {
   try {
+    // Check if db is properly initialized
+    if (!db) {
+      return NextResponse.json({ 
+        success: false,
+        error: "Database not initialized" 
+      }, { status: 500 })
+    }
+
     const { orderId } = await req.json()
     
     if (!orderId) {

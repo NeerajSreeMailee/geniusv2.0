@@ -3,10 +3,15 @@
 import { adminDb as db, adminAuth } from "@/lib/firebase-admin"
 import { FieldValue } from "firebase-admin/firestore"
 import { cookies } from "next/headers"
-import type { Question, Answer } from "@/types"
 
 // Helper to get current user from session
 async function getCurrentUserFromSession() {
+  // Check if adminAuth is properly initialized
+  if (!adminAuth || !db) {
+    console.warn("Firebase Admin not initialized")
+    return null
+  }
+
   const cookieStore = await cookies()
   const sessionCookie = cookieStore.get("session")?.value || cookieStore.get("__session")?.value
   
@@ -34,6 +39,11 @@ async function getCurrentUserFromSession() {
 }
 
 export async function submitQuestion(productId: string, formData: FormData) {
+  // Check if db is properly initialized
+  if (!db) {
+    return { success: false, message: "Database not initialized" }
+  }
+
   const user = await getCurrentUserFromSession()
 
   if (!user) {
@@ -47,7 +57,7 @@ export async function submitQuestion(productId: string, formData: FormData) {
   }
 
   try {
-    const newQuestion: Omit<Question, "id" | "answers"> = {
+    const newQuestion = {
       productId,
       userId: user.id,
       userName: `${user.firstName} ${user.lastName}`.trim() || user.email,
@@ -65,6 +75,11 @@ export async function submitQuestion(productId: string, formData: FormData) {
 }
 
 export async function submitAnswer(productId: string, questionId: string, formData: FormData) {
+  // Check if db is properly initialized
+  if (!db) {
+    return { success: false, message: "Database not initialized" }
+  }
+
   const user = await getCurrentUserFromSession()
 
   if (!user) {
@@ -78,7 +93,7 @@ export async function submitAnswer(productId: string, questionId: string, formDa
   }
 
   try {
-    const newAnswer: Omit<Answer, "id"> = {
+    const newAnswer = {
       questionId,
       userId: user.id,
       userName: `${user.firstName} ${user.lastName}`.trim() || user.email,
@@ -103,6 +118,11 @@ export async function submitAnswer(productId: string, questionId: string, formDa
 }
 
 export async function getQuestions(productId: string) {
+  // Check if db is properly initialized
+  if (!db) {
+    return { success: false, questions: [] }
+  }
+
   try {
     const questionsSnapshot = await db
       .collection("products")

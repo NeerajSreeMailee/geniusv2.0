@@ -5,6 +5,14 @@ import { getShiprocketTrackingDetails } from "@/lib/shiprocket"
 
 export async function GET(req: Request) {
   try {
+    // Check if db is properly initialized
+    if (!db) {
+      return NextResponse.json({ 
+        success: false,
+        error: "Database not initialized" 
+      }, { status: 500 })
+    }
+
     const { searchParams } = new URL(req.url)
     const orderId = searchParams.get('orderId')
     const awbCode = searchParams.get('awbCode')

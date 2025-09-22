@@ -4,7 +4,6 @@ import { adminDb, adminAuth } from "@/lib/firebase-admin"
 import { FieldValue } from "firebase-admin/firestore"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
-import type { Review, Product } from "@/types"
 
 export async function submitProductReview(
   productId: string,
@@ -12,6 +11,11 @@ export async function submitProductReview(
   reviewText: string,
   images: string[] = [],
 ) {
+  // Check if adminDb and adminAuth are properly initialized
+  if (!adminDb || !adminAuth) {
+    return { success: false, message: "Database not initialized" }
+  }
+
   const cookieStore = await cookies()
   const sessionCookie = cookieStore.get("__session")?.value || cookieStore.get("session")?.value
 
@@ -57,9 +61,9 @@ export async function submitProductReview(
         throw new Error("Product does not exist!")
       }
 
-      const productData = productDoc.data() as Product
-      const currentRating = productData.rating || 0
-      const currentReviews = productData.reviews || 0
+      const productData = productDoc.data()
+      const currentRating = productData?.rating || 0
+      const currentReviews = productData?.reviews || 0
 
       // Add the new review to the subcollection
       const reviewRef = productRef.collection("reviews").doc()
@@ -86,6 +90,11 @@ export async function submitProductReview(
 }
 
 export async function getProductReviews(productId: string, limit = 10) {
+  // Check if adminDb is properly initialized
+  if (!adminDb) {
+    return { success: false, reviews: [] }
+  }
+
   try {
     const reviewsSnapshot = await adminDb
       .collection("products")
@@ -109,6 +118,11 @@ export async function getProductReviews(productId: string, limit = 10) {
 
 // Helper function to check if user has purchased the product
 async function checkUserPurchase(userId: string, productId: string): Promise<boolean> {
+  // Check if adminDb is properly initialized
+  if (!adminDb) {
+    return false
+  }
+
   try {
     const ordersSnapshot = await adminDb
       .collection("orders")

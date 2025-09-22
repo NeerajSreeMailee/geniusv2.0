@@ -5,13 +5,34 @@ import { getAuth } from "firebase-admin/auth"
 // Initialize Firebase Admin if not already initialized
 export const initFirebaseAdmin = () => {
   if (!getApps().length) {
-    initializeApp({
-      credential: cert({
-        projectId: process.env.FIREBASE_PROJECT_ID,
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
-      }),
-    })
+    // Check if we're in a server environment and have the required env vars
+    const projectId = process.env.FIREBASE_PROJECT_ID
+    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL
+    const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n")
+
+    // Only initialize if we have the required credentials
+    if (projectId && clientEmail && privateKey) {
+      try {
+        initializeApp({
+          credential: cert({
+            projectId,
+            clientEmail,
+            privateKey,
+          }),
+        })
+      } catch (error) {
+        console.error("Failed to initialize Firebase Admin:", error)
+        // Don't throw error to prevent build failures
+      }
+    } else {
+      console.warn("Firebase Admin credentials not found. Skipping initialization.")
+      // Initialize without credentials for development or when env vars are missing
+      try {
+        initializeApp()
+      } catch (error) {
+        console.error("Failed to initialize Firebase Admin without credentials:", error)
+      }
+    }
   }
 }
 
