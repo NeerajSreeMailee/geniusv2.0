@@ -1,7 +1,7 @@
 "use client"
 
 import { redirect } from "next/navigation"
-import { useAuth } from "@/contexts/auth-context"
+
 import { useState, useEffect } from "react"
 import { collection, getDocs, query, orderBy, doc, updateDoc } from "firebase/firestore"
 import { db } from "@/lib/firebase"
@@ -24,24 +24,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Search } from "lucide-react"
 import type { User } from "@/types"
 
-export default function AdminCustomersPage() {
-  const { user, loading } = useAuth()
-  const [isAdminChecked, setIsAdminChecked] = useState(false)
-
-  useEffect(() => {
-    if (!loading) {
-      if (!user || user.role !== "admin") {
-        redirect("/login")
-      } else {
-        setIsAdminChecked(true)
-      }
-    }
-  }, [user, loading])
-
-  if (loading || !isAdminChecked) {
-    return <div>Loading...</div>
+export default async function AdminCustomersPage() {
+  const userIsAdmin = await isAdmin()
+  if (!userIsAdmin) {
+    redirect("/login")
   }
-
   return <AdminCustomersClient />
 }
 
@@ -69,7 +56,7 @@ function AdminCustomersClient() {
     }
   }
 
-  const handleRoleChange = async (userId: string, newRole: "user" | "admin") => {
+  const handleRoleChange = async (userId: string, newRole: string) => {
     try {
       const userRef = doc(db, "users", userId)
       await updateDoc(userRef, { role: newRole })
@@ -89,7 +76,8 @@ function AdminCustomersClient() {
 
   const filteredCustomers = customers.filter(
     (customer) =>
-      customer.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      customer.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      customer.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       customer.email?.toLowerCase().includes(searchTerm.toLowerCase()),
   )
 
@@ -138,11 +126,11 @@ function AdminCustomersClient() {
                     filteredCustomers.map((customer) => (
                       <TableRow key={customer.id}>
                         <TableCell className="font-medium">
-                          {customer.name}
+                          {customer.firstName} {customer.lastName}
                         </TableCell>
                         <TableCell>{customer.email}</TableCell>
                         <TableCell>{customer.role}</TableCell>
-                        <TableCell>{customer.createdAt?.toLocaleDateString() || "N/A"}</TableCell>
+                        <TableCell>{customer.createdAt?.toDate?.()?.toLocaleDateString() || "N/A"}</TableCell>
                         <TableCell className="text-right">
                           <Button variant="outline" size="sm" onClick={() => openCustomerDetails(customer)}>
                             View Details
@@ -161,7 +149,7 @@ function AdminCustomersClient() {
               <DialogHeader>
                 <DialogTitle>Customer Details</DialogTitle>
                 <DialogDescription>
-                  {selectedCustomer?.name} ({selectedCustomer?.email})
+                  {selectedCustomer?.firstName} {selectedCustomer?.lastName} ({selectedCustomer?.email})
                 </DialogDescription>
               </DialogHeader>
               {selectedCustomer && (
@@ -177,13 +165,13 @@ function AdminCustomersClient() {
                     </div>
                     <div>
                       <p className="font-medium">Joined On:</p>
-                      <p>{selectedCustomer.createdAt?.toLocaleDateString() || "N/A"}</p>
+                      <p>{selectedCustomer.createdAt?.toDate?.()?.toLocaleDateString() || "N/A"}</p>
                     </div>
                     <div>
-                      <p className="font-medium">Last Updated:</p>
+                      <p className="font-medium">Last Login:</p>
                       <p>
-                        {selectedCustomer.updatedAt
-                          ? selectedCustomer.updatedAt.toLocaleDateString()
+                        {selectedCustomer.lastLoginAt
+                          ? new Date(selectedCustomer.lastLoginAt).toLocaleDateString()
                           : "N/A"}
                       </p>
                     </div>
@@ -194,13 +182,13 @@ function AdminCustomersClient() {
                     </Label>
                     <Select
                       value={selectedCustomer.role}
-                      onValueChange={(value) => handleRoleChange(selectedCustomer.id, value as "user" | "admin")}
+                      onValueChange={(value) => handleRoleChange(selectedCustomer.id, value)}
                     >
                       <SelectTrigger className="w-[180px]">
                         <SelectValue placeholder="Change Role" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="user">Customer</SelectItem>
+                        <SelectItem value="customer">Customer</SelectItem>
                         <SelectItem value="admin">Admin</SelectItem>
                       </SelectContent>
                     </Select>

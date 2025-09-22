@@ -16,7 +16,8 @@ const nextConfig = {
   // Optimize fonts for better performance
   experimental: {
     optimizeCss: true,
-    // Note: Removed invalid optimizeServerBuild option
+    // Enable faster builds (correct syntax for Next.js version)
+    optimizeServerBuild: true,
   },
   // Configure webpack for better performance
   webpack: (config, { dev, isServer }) => {
@@ -60,7 +61,8 @@ const nextConfig = {
       skipDefaultConversion: true,
     },
   },
-  // Note: Removed invalid swcMinify option
+  // Optimize SWC compilation
+  swcMinify: true,
 }
 
 export default nextConfig
