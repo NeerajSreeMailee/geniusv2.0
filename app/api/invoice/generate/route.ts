@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server"
-import { db } from "@/lib/firebase"
-import { doc, getDoc, updateDoc } from "firebase/firestore"
+import { db } from "@/lib/firebase-admin"
 
 export async function POST(req: Request) {
   try {
@@ -14,17 +13,17 @@ export async function POST(req: Request) {
     }
 
     // Fetch order details from Firestore
-    const orderRef = doc(db, "orders", orderId)
-    const orderSnap = await getDoc(orderRef)
+    const orderRef = db.collection("orders").doc(orderId)
+    const orderDoc = await orderRef.get()
 
-    if (!orderSnap.exists()) {
+    if (!orderDoc.exists) {
       return NextResponse.json({ 
         success: false,
         error: "Order not found" 
       }, { status: 404 })
     }
 
-    const order = orderSnap.data()
+    const order = orderDoc.data()
 
     // Check if order is paid
     if (order?.paymentStatus !== "paid") {
@@ -82,7 +81,7 @@ export async function POST(req: Request) {
     const invoiceUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/invoice/${invoiceData.invoiceId}`
 
     // Update order with invoice information
-    await updateDoc(orderRef, {
+    await orderRef.update({
       invoiceId: invoiceData.invoiceId,
       invoiceUrl: invoiceUrl,
       invoiceData: invoiceData,
