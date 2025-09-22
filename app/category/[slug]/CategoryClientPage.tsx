@@ -127,7 +127,7 @@ export default function CategoryClientPage({ params }: CategoryPageProps) {
   ]
 
   return (
-    <div className="flex flex-col min-h-screen bg-gradient-to-br from-orange-50 via-white to-yellow-50 shadow-inner relative overflow-hidden pt-16">
+    <div className="flex flex-col min-h-screen bg-gradient-to-br from-orange-50 via-white to-yellow-50 shadow-inner relative overflow-hidden">
       <BackgroundPatterns />
       <Header />
       <main className="flex-1 container mx-auto px-4 py-8 relative z-10">

@@ -22,24 +22,28 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import type { Order } from "@/types"
+import { useAuth } from "@/contexts/auth-context"
+import { useRouter } from "next/navigation"
 
-export default async function AdminOrdersPage() {
-  const userIsAdmin = await isAdmin()
-  if (!userIsAdmin) {
-    redirect("/login")
-  }
-  return <AdminOrdersClient />
-}
-
-function AdminOrdersClient() {
+export default function AdminOrdersPage() {
+  const { user, loading } = useAuth()
+  const router = useRouter()
   const [orders, setOrders] = useState<Order[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
   const [filterStatus, setFilterStatus] = useState("all")
 
   useEffect(() => {
-    fetchOrders()
-  }, [])
+    if (!loading && (!user || (user as any).role !== "admin")) {
+      router.push("/login")
+    }
+  }, [user, loading, router])
+
+  useEffect(() => {
+    if (user?.role === "admin") {
+      fetchOrders()
+    }
+  }, [user])
 
   const fetchOrders = async () => {
     try {
@@ -94,6 +98,14 @@ function AdminOrdersClient() {
     if (filterStatus === "all") return true
     return order.status === filterStatus
   })
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>
+  }
+
+  if (!user || (user as any).role !== "admin") {
+    return null // or redirect to login page
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">

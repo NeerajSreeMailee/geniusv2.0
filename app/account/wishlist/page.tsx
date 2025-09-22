@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Heart, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { Footer } from "@/components/footer"
+import Image from "next/image"
 
 export default function WishlistPage() {
   const { user, loading: authLoading } = useAuth()
@@ -17,7 +18,7 @@ export default function WishlistPage() {
   // 🔹 Loading State
   if (authLoading) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
+      <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1 flex items-center justify-center">
           <div className="flex items-center gap-3">
@@ -33,7 +34,7 @@ export default function WishlistPage() {
   // 🔹 User Not Logged In
   if (!user) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
+      <div className="min-h-screen flex flex-col ">
         <Header />
         <main className="flex-1 container mx-auto px-4 py-16 text-center">
           <h1 className="text-2xl font-bold mb-4">Please Login to View Your Wishlist</h1>
@@ -49,12 +50,12 @@ export default function WishlistPage() {
 
   // 🔹 Wishlist Content
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col ">
       <Header />
       <main className="flex-1 container mx-auto px-4 py-8">
         <header className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">My Wishlist</h1>
-          <p className="text-gray-600">Products you’ve saved for later.</p>
+          <p className="text-gray-600">Products you've saved for later.</p>
         </header>
 
         {wishlistItems.length === 0 ? (
@@ -76,13 +77,20 @@ export default function WishlistPage() {
               {wishlistItems.map((item) => (
                 <Card key={item.id} className="overflow-hidden">
                   <CardContent className="p-4">
-                    <div className="aspect-square bg-gray-100 rounded-lg mb-4 flex items-center justify-center">
-                      <Heart className="h-8 w-8 text-gray-400" />
+                    <div className="relative aspect-square bg-gray-100 rounded-lg mb-4 flex items-center justify-center">
+                      <Image
+                        src={item.image || "/placeholder.svg?height=250&width=250&query=product"}
+                        alt={item.name || "Product"}
+                        fill
+                        className="object-contain rounded-lg"
+                      />
                     </div>
-                    <h3 className="font-semibold text-sm mb-2">{item.name}</h3>
+                    <Link href={`/mobile/${encodeURIComponent(item.productId)}`}>
+                      <h3 className="font-semibold text-sm mb-2 hover:text-blue-600 transition-colors">{item.name}</h3>
+                    </Link>
                     <p className="text-lg font-bold text-blue-600">₹{item.price.toLocaleString()}</p>
-                    <Button className="w-full mt-3" size="sm">
-                      View Details
+                    <Button className="w-full mt-3" size="sm" asChild>
+                      <Link href={`/mobile/${encodeURIComponent(item.productId)}`}>View Details</Link>
                     </Button>
                   </CardContent>
                 </Card>

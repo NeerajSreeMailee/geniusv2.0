@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "@/contexts/auth-context"
+import { useRouter } from "next/navigation"
 
 interface StoreSettings {
   storeName: string
@@ -23,15 +25,9 @@ interface StoreSettings {
   taxRate: number
 }
 
-export default async function AdminSettingsPage() {
-  const userIsAdmin = await isAdmin()
-  if (!userIsAdmin) {
-    redirect("/login")
-  }
-  return <AdminSettingsClient />
-}
-
-function AdminSettingsClient() {
+export default function AdminSettingsPage() {
+  const { user, loading } = useAuth()
+  const router = useRouter()
   const { toast } = useToast()
   const [settings, setSettings] = useState<StoreSettings>({
     storeName: "",
@@ -44,8 +40,16 @@ function AdminSettingsClient() {
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
-    fetchSettings()
-  }, [])
+    if (!loading && (!user || (user as any).role !== "admin")) {
+      router.push("/login")
+    }
+  }, [user, loading, router])
+
+  useEffect(() => {
+    if (user?.role === "admin") {
+      fetchSettings()
+    }
+  }, [user])
 
   const fetchSettings = async () => {
     try {
@@ -85,6 +89,14 @@ function AdminSettingsClient() {
     } finally {
       setIsSaving(false)
     }
+  }
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>
+  }
+
+  if (!user || (user as any).role !== "admin") {
+    return null // or redirect to login page
   }
 
   return (

@@ -6,9 +6,10 @@ import { useWishlist } from "@/contexts/wishlist-context"
 import { useCart } from "@/contexts/cart-context"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Trash2, ShoppingCart,Heart } from "lucide-react"
+import { Trash2, ShoppingCart, Heart } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Header } from "@/components/header"
+import { Footer } from "@/components/footer"
 
 export default function WishlistPage() {
   const { items: wishlistItems, removeItem } = useWishlist()
@@ -61,7 +62,7 @@ export default function WishlistPage() {
         {wishlistItems.map((product: any) => {
           // ✅ Safe fallback for image
           const productImage =
-          product?.images?.[0] || "/placeholder.svg?height=250&width=250&query=product"
+          product?.image || "/placeholder.svg?height=250&width=250&query=product"
           
           return (
             <Card key={product.id} className="group hover:shadow-lg transition">
@@ -75,15 +76,13 @@ export default function WishlistPage() {
                   />
                 </div>
 
-                <Link href={`/product/${product.id}`}>
+                <Link href={`/mobile/${encodeURIComponent(product.productId)}`}>
                   <h3 className="font-semibold text-lg hover:text-blue-600 transition line-clamp-2">
                     {product?.name || "Unnamed Product"}
                   </h3>
                 </Link>
 
-                <p className="text-gray-600 text-sm mt-1 line-clamp-2">
-                  {product?.description || "No description available"}
-                </p>
+               
 
                 <div className="flex items-center mt-2 space-x-2">
                   <span className="text-lg font-bold text-green-600">

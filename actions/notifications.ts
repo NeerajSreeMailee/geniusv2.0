@@ -236,3 +236,29 @@ export async function sendPasswordResetNotification(email: string) {
     return { success: false, message: "Failed to send password reset notification." }
   }
 }
+export async function sendCorporateInquiryConfirmation(
+  inquiryId: string,
+  contactEmail: string,
+  contactPerson: string,
+  companyName: string
+) {
+  try {
+    const subject = `Corporate Inquiry Received - Genius Technology`
+    const emailBody = `
+      <h1>Thank you for your corporate inquiry!</h1>
+      <p>Dear ${contactPerson},</p>
+      <p>Thank you for submitting a corporate inquiry on behalf of ${companyName}.</p>
+      <p>We have received your inquiry (Reference ID: ${inquiryId}) and our team will review it shortly. We typically respond to corporate inquiries within 1-2 business days.</p>
+      <p>If you have any urgent questions, please feel free to contact us at corporate@geniustech.com.</p>
+      <br/>
+      <p>Best regards,</p>
+      <p>The Genius Technology Corporate Team</p>
+    `
+    await sendEmail(contactEmail, subject, emailBody)
+
+    return { success: true, message: "Corporate inquiry confirmation sent." }
+  } catch (error) {
+    console.error("Error sending corporate inquiry confirmation:", error)
+    return { success: false, message: "Failed to send corporate inquiry confirmation." }
+  }
+}

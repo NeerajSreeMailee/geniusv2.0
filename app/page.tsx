@@ -19,7 +19,6 @@ export default function HomePage() {
         <TrendingDeals />
         <ShopByBrand />
         <ShopByCategory />
-        <FeaturedProducts />
         <CustomerTestimonials />
         {/* <NewsletterSection /> */}
       </main>

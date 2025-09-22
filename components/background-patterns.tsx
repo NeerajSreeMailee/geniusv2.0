@@ -61,8 +61,9 @@ export function BackgroundPatterns({ variant = "default" }: BackgroundPatternsPr
   const opacities = getOpacities()
 
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {/* ===== Modern Background Design Patterns ===== */}
+    <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10 opacity-50">
+      {/* ===== Enhanced Attractive Background with Rich Textures ===== */}
+
       
       {/* Layer 1: Subtle Noise Texture (Base) */}
       <div className={`absolute inset-0 ${opacities.noise}`}>
@@ -98,23 +99,30 @@ export function BackgroundPatterns({ variant = "default" }: BackgroundPatternsPr
         <div className="bubble-bg w-full h-full"></div>
       </div>
       
-      {/* Decorative Floating Elements (Without Geometrical Shapes) */}
+      {/* Decorative Floating Elements with Richer Colors */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        {/* Large Floating Orbs */}
-        <div className="absolute top-20 left-10 w-64 h-64 rounded-full bg-gradient-to-r from-blue-200 to-purple-200 opacity-20 blur-3xl animate-float"></div>
-        <div className="absolute top-1/3 right-20 w-48 h-48 rounded-full bg-gradient-to-r from-orange-200 to-yellow-200 opacity-15 blur-3xl animate-float-delayed"></div>
-        <div className="absolute bottom-40 left-1/4 w-80 h-80 rounded-full bg-gradient-to-r from-amber-100 to-yellow-100 opacity-8 blur-3xl animate-float-reverse"></div>
+        {/* Large Floating Orbs with vibrant gradients */}
+        <div className="absolute top-20 left-10 w-64 h-64 rounded-full bg-gradient-to-r from-orange-300 to-amber-400 opacity-25 blur-3xl animate-float"></div>
+        <div className="absolute top-1/3 right-20 w-48 h-48 rounded-full bg-gradient-to-r from-yellow-300 to-orange-400 opacity-20 blur-3xl animate-float-delayed"></div>
+        <div className="absolute bottom-40 left-1/4 w-80 h-80 rounded-full bg-gradient-to-r from-amber-200 to-yellow-300 opacity-15 blur-3xl animate-float-reverse"></div>
         
-        {/* Floating Orbs Only - Removed Geometrical Shapes */}
-        <div className="absolute top-1/4 right-1/4 w-16 h-16 rounded-full bg-gradient-to-r from-amber-200 to-orange-200 opacity-20"></div>
-        <div className="absolute bottom-1/3 left-1/3 w-20 h-20 rounded-full bg-gradient-to-r from-yellow-200 to-amber-200 opacity-15"></div>
-        <div className="absolute bottom-1/4 left-1/2 w-16 h-16 rounded-full bg-gradient-to-r from-purple-200 to-blue-200 opacity-15"></div>
-        <div className="absolute top-1/4 left-1/2 w-12 h-12 rounded-full bg-gradient-to-r from-pink-200 to-red-200 opacity-20"></div>
+        {/* Medium Floating Orbs */}
+        <div className="absolute top-1/4 right-1/4 w-24 h-24 rounded-full bg-gradient-to-r from-orange-400 to-yellow-400 opacity-25 blur-xl"></div>
+        <div className="absolute bottom-1/3 left-1/3 w-32 h-32 rounded-full bg-gradient-to-r from-amber-300 to-orange-300 opacity-20 blur-xl"></div>
+        <div className="absolute bottom-1/4 left-1/2 w-24 h-24 rounded-full bg-gradient-to-r from-yellow-400 to-amber-400 opacity-20 blur-xl"></div>
+        <div className="absolute top-1/4 left-1/2 w-20 h-20 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 opacity-25 blur-xl"></div>
         
-        {/* Gradient Overlays for Depth */}
-        <div className="absolute inset-0 bg-gradient-to-tr from-blue-50/20 via-transparent to-purple-50/20"></div>
+        {/* Small Floating Orbs */}
+        <div className="absolute top-1/3 left-1/4 w-16 h-16 rounded-full bg-gradient-to-r from-orange-300 to-amber-300 opacity-30 blur-lg"></div>
+        <div className="absolute bottom-1/2 right-1/3 w-12 h-12 rounded-full bg-gradient-to-r from-yellow-300 to-orange-300 opacity-25 blur-lg"></div>
+        
+        {/* Additional Textured Elements */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-orange-200/20 via-yellow-100/10 to-amber-200/20"></div>
+        
+        {/* Subtle diagonal texture overlay */}
+        <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,_transparent,_transparent_10px,_rgba(255,165,0,0.05)_10px,_rgba(255,165,0,0.05)_20px)]"></div>
       </div>
-      {/* ===== End Background Design Patterns ===== */}
+      {/* ===== End Enhanced Background Design Patterns ===== */}
     </div>
   )
 }

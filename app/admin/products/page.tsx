@@ -15,21 +15,18 @@ import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Plus, Edit, Trash, Search, XCircle } from "lucide-react"
 import type { Product } from "@/types"
 import { uploadImage, deleteImage } from "@/actions/image-upload" // Import image upload actions
 import Image from "next/image"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "@/contexts/auth-context"
+import { useRouter } from "next/navigation"
 
-export default async function AdminProductsPage() {
-  const userIsAdmin = await isAdmin()
-  if (!userIsAdmin) {
-    redirect("/login")
-  }
-  return <AdminProductsClient />
-}
-
-function AdminProductsClient() {
+export default function AdminProductsPage() {
+  const { user, loading } = useAuth()
+  const router = useRouter()
   const [products, setProducts] = useState<Product[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [currentProduct, setCurrentProduct] = useState<Product | null>(null)
@@ -56,8 +53,16 @@ function AdminProductsClient() {
   const { toast } = useToast()
 
   useEffect(() => {
-    fetchProducts()
-  }, [])
+    if (!loading && (!user || (user as any).role !== "admin")) {
+      router.push("/login")
+    }
+  }, [user, loading, router])
+
+  useEffect(() => {
+    if (user?.role === "admin") {
+      fetchProducts()
+    }
+  }, [user])
 
   const fetchProducts = async () => {
     try {
@@ -346,6 +351,14 @@ function AdminProductsClient() {
       product.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.brand.toLowerCase().includes(searchTerm.toLowerCase()),
   )
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>
+  }
+
+  if (!user || (user as any).role !== "admin") {
+    return null // or redirect to login page
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100">

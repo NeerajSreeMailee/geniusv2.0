@@ -12,26 +12,37 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Label } from "@/components/ui/label"
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Plus, Edit, Trash } from "lucide-react"
 import type { Category } from "@/types"
+import { useAuth } from "@/contexts/auth-context"
+import { useRouter } from "next/navigation"
 
-export default async function AdminCategoriesPage() {
-  const userIsAdmin = await isAdmin()
-  if (!userIsAdmin) {
-    redirect("/login")
-  }
-  return <AdminCategoriesClient />
-}
-
-function AdminCategoriesClient() {
+export default function AdminCategoriesPage() {
+  const { user, loading } = useAuth()
+  const router = useRouter()
   const [categories, setCategories] = useState<Category[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [currentCategory, setCurrentCategory] = useState<Category | null>(null)
   const [categoryName, setCategoryName] = useState("")
 
   useEffect(() => {
-    fetchCategories()
-  }, [])
+    if (!loading && (!user || (user as any).role !== "admin")) {
+      router.push("/login")
+    }
+  }, [user, loading, router])
+
+  useEffect(() => {
+    if (user?.role === "admin") {
+      fetchCategories()
+    }
+  }, [user])
 
   const fetchCategories = async () => {
     try {
@@ -99,6 +110,14 @@ function AdminCategoriesClient() {
     setCurrentCategory(null)
     setCategoryName("")
     setIsModalOpen(true)
+  }
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>
+  }
+
+  if (!user || (user as any).role !== "admin") {
+    return null // or redirect to login page
   }
 
   return (

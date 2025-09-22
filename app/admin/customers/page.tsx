@@ -1,7 +1,6 @@
 "use client"
 
 import { redirect } from "next/navigation"
-
 import { useState, useEffect } from "react"
 import { collection, getDocs, query, orderBy, doc, updateDoc } from "firebase/firestore"
 import { db } from "@/lib/firebase"
@@ -23,24 +22,28 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Search } from "lucide-react"
 import type { User } from "@/types"
+import { useAuth } from "@/contexts/auth-context"
+import { useRouter } from "next/navigation"
 
-export default async function AdminCustomersPage() {
-  const userIsAdmin = await isAdmin()
-  if (!userIsAdmin) {
-    redirect("/login")
-  }
-  return <AdminCustomersClient />
-}
-
-function AdminCustomersClient() {
+export default function AdminCustomersPage() {
+  const { user, loading } = useAuth()
+  const router = useRouter()
   const [customers, setCustomers] = useState<User[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedCustomer, setSelectedCustomer] = useState<User | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
 
   useEffect(() => {
-    fetchCustomers()
-  }, [])
+    if (!loading && (!user || (user as any).role !== "admin")) {
+      router.push("/login")
+    }
+  }, [user, loading, router])
+
+  useEffect(() => {
+    if (user?.role === "admin") {
+      fetchCustomers()
+    }
+  }, [user])
 
   const fetchCustomers = async () => {
     try {
@@ -80,6 +83,14 @@ function AdminCustomersClient() {
       customer.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       customer.email?.toLowerCase().includes(searchTerm.toLowerCase()),
   )
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>
+  }
+
+  if (!user || (user as any).role !== "admin") {
+    return null // or redirect to login page
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">

@@ -14,24 +14,28 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input"
 import { Search } from "lucide-react"
 import type { Order } from "@/types"
+import { useAuth } from "@/contexts/auth-context"
+import { useRouter } from "next/navigation"
 
-export default async function AdminPaymentsPage() {
-  const userIsAdmin = await isAdmin()
-  if (!userIsAdmin) {
-    redirect("/login")
-  }
-  return <AdminPaymentsClient />
-}
-
-function AdminPaymentsClient() {
+export default function AdminPaymentsPage() {
+  const { user, loading } = useAuth()
+  const router = useRouter()
   const [payments, setPayments] = useState<Order[]>([])
   const [filterStatus, setFilterStatus] = useState("all")
   const [filterGateway, setFilterGateway] = useState("all")
   const [searchTerm, setSearchTerm] = useState("")
 
   useEffect(() => {
-    fetchPayments()
-  }, [])
+    if (!loading && (!user || (user as any).role !== "admin")) {
+      router.push("/login")
+    }
+  }, [user, loading, router])
+
+  useEffect(() => {
+    if (user?.role === "admin") {
+      fetchPayments()
+    }
+  }, [user])
 
   const fetchPayments = async () => {
     try {
@@ -70,6 +74,14 @@ function AdminPaymentsClient() {
 
     return matchesStatus && matchesGateway && matchesSearch
   })
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>
+  }
+
+  if (!user || (user as any).role !== "admin") {
+    return null // or redirect to login page
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
